@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Evermoon · Final Bill Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+@font-face{font-family:EvSerif;src:url(fonts/cardo-400.woff) format('woff');font-style:normal}
+@font-face{font-family:EvSerif;src:url(fonts/cardo-400i.woff) format('woff');font-style:italic}
+@font-face{font-family:EvSerif;src:url(fonts/dmsans-400.woff) format('woff');unicode-range:U+20B9,U+2212,U+2661}
+@font-face{font-family:EvCrimson;src:url(fonts/crimson-400i.woff) format('woff');font-style:italic}
+@font-face{font-family:EvCrimson;src:url(fonts/dmsans-400.woff) format('woff');font-style:italic;unicode-range:U+20B9,U+2212,U+2661}
+@font-face{font-family:EvSans;src:url(fonts/dmsans-400.woff) format('woff')}
+.lines{min-height:120px;font-size:15px;line-height:1.55}
+.pick{display:grid;gap:10px;margin:0 0 22px}
+.pick button{all:unset;cursor:pointer;border:1px solid var(--hair);padding:14px 18px;display:flex;justify-content:space-between;gap:14px;align-items:center;transition:border-color .3s}
+.pick button:hover,.pick button:focus-visible{border-color:var(--ink)}
+.pick b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:21px}
+.pick span{font-size:13px;color:var(--soft);text-align:right}
+.drow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto 30px;gap:12px;align-items:end;margin-bottom:12px}
+.drow select{font-size:15px}
+@media(max-width:600px){.drow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}.drow .stsel{grid-column:1/3}}
+.sumline{display:flex;justify-content:space-between;font-size:15px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.sumline.big{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;border-bottom:0;padding-top:16px}
+.hint{font-size:13.5px;color:#8a5a1c;margin:-6px 0 16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="../">← Evermoon Studio</a>
+    <p class="brand">EVERMOON</p>
+    <p class="tag">Final bill studio · private</p>
+  </header>
+
+  <section id="s1" class="in">
+    <p class="eyebrow">Step one</p>
+    <h1 class="t">Choose the booking</h1>
+    <p class="lede">Pick an invoice you made here, or start blank. The thank-you note, deliverables and balance are filled in for you.</p>
+    <div class="pick" id="pick"></div>
+    <button class="btn ghost" type="button" id="blank">Start blank</button>
+  </section>
+
+  <section id="s2" hidden>
+    <div class="sec">
+      <h2>The couple</h2>
+      <div class="two">
+        <label class="f"><span>Couple</span><input type="text" data-b="couple" id="b-couple"></label>
+        <label class="f"><span>Venue</span><input type="text" data-b="venue" id="b-venue"></label>
+        <label class="f"><span>Events</span><input type="text" data-b="event" id="b-event"></label>
+        <label class="f"><span>Dates</span><input type="text" data-b="dates" id="b-dates"></label>
+      </div>
+      <div class="meta">
+        <label class="f"><span>Note number</span><input type="text" data-b="no" id="b-no"></label>
+        <label class="f"><span>Date</span><input type="text" data-b="date" id="b-date"></label>
+        <label class="f"><span>Booking ref</span><input type="text" data-b="ref" id="b-ref"></label>
+      </div>
+      <label class="f"><span>Client's WhatsApp (for sending, not printed)</span><input type="tel" data-b="phone" id="b-phone"></label>
+    </div>
+
+    <div class="sec">
+      <h2>Thank-you note</h2>
+      <label class="f"><span>Message</span><textarea class="lines" data-b="message" id="b-message"></textarea></label>
+      <button class="link" type="button" id="nextMsg">Suggest another message</button>
+    </div>
+
+    <div class="sec">
+      <h2>What's coming their way</h2>
+      <div id="dels"></div>
+      <button class="link" type="button" id="addDel">Add a deliverable</button>
+      <div style="height:24px"></div>
+      <details><summary>The three little asks</summary><div id="asks" style="padding-top:10px"></div></details>
+    </div>
+
+    <div class="sec">
+      <h2>The settlement</h2>
+      <p class="hint">Before sending: add the kilometres travelled and any extra events or hours.</p>
+      <p class="lbl">Package and extras</p>
+      <div class="rows" id="lines"></div>
+      <button class="link" type="button" id="addLine">Add an extra event or hours</button>
+      <div style="height:22px"></div>
+      <label class="f"><span>Kilometres travelled (₹15 per km; leave empty if none)</span><input type="text" inputmode="numeric" data-b="km" id="b-km"></label>
+      <p class="lbl">Payments received</p>
+      <div class="rows" id="paid"></div>
+      <button class="link" type="button" id="addPaid">Add a payment</button>
+      <div id="sums" style="margin-top:18px"></div>
+    </div>
+
+    <div class="sec">
+      <div class="duo">
+        <button class="btn" type="button" id="goText">Final bill as text</button>
+        <button class="btn" type="button" id="goPdf">Final bill as PDF</button>
+      </div>
+      <p style="text-align:center;margin:22px 0 0"><button class="link" type="button" id="again">Start another final bill</button></p>
+    </div>
+
+    <section class="out" id="oText" hidden>
+      <p class="eyebrow">Text final bill</p>
+      <p class="lede" style="margin-bottom:22px">Edit anything below, then copy it or open the couple's WhatsApp with it typed.</p>
+      <textarea id="qtext" aria-label="Text final bill"></textarea>
+      <div class="duo" style="margin-top:14px">
+        <button class="btn" type="button" id="copy">Copy text</button>
+        <a class="btn ghost" id="waText" href="#" target="_blank" rel="noopener" style="margin-top:0">Open client's WhatsApp</a>
+      </div>
+      <p class="msg" id="tmsg"></p>
+    </section>
+
+    <section class="out" id="oPdf" hidden>
+      <p class="eyebrow">PDF final bill</p>
+      <p class="lede" style="margin-bottom:22px">Your Evermoon thank-you note with the UPI code. Download it, then send it on WhatsApp.</p>
+      <div class="pv"><div id="pv"></div></div>
+      <p class="msg" id="fitmsg"></p>
+      <div class="duo">
+        <button class="btn" type="button" id="dl">Download PDF</button>
+        <a class="btn ghost" id="waPdf" href="#" target="_blank" rel="noopener" style="margin-top:0">Open client's WhatsApp</a>
+      </div>
+      <p class="msg" id="dmsg"></p>
+    </section>
+  </section>
+  <p class="foot">Evermoon Weddings · Thrissur, Kerala</p>
+</div>
+
+<script src="../shared/kit.js"></script>
+<script>
+{
+const { $, esc, num, store } = EV;
+/* ---------- the locked final-bill template (project: claude/final-bill/template.html) ---------- */
+const TPL_CSS = "\n*{box-sizing:border-box;margin:0;padding:0}\n\n.fb{background:#FBF8F3;color:#2E2925;font-family:EvSans,'Helvetica Neue',sans-serif;font-size:8.6pt;line-height:1.55}\n.page{position:relative;width:210mm;height:297mm;padding:17mm 19mm 14mm;overflow:hidden}\n.moonbg{position:absolute;right:-30mm;top:-34mm;width:92mm;height:92mm;border-radius:50%;box-shadow:-10mm 8mm 0 0 #F2EBE1}\n.top{position:relative;display:flex;justify-content:space-between;align-items:flex-start}\n.brand{display:flex;align-items:center;gap:3mm}\n.brand .name{font-family:EvSerif;letter-spacing:.42em;font-size:11pt;text-transform:uppercase}\n.brand .sub{font-family:EvCrimson;font-style:italic;font-size:10pt;color:#9A8B78;margin-top:-1mm}\n.meta{text-align:right;font-size:7pt;letter-spacing:.18em;text-transform:uppercase;color:#9A8B78;line-height:1.9}\n.cap{font-size:6.8pt;letter-spacing:.28em;text-transform:uppercase;color:#A48A63}\n.hero{position:relative;margin-top:12mm}\n.hero h1{font-family:EvSerif;font-style:italic;font-weight:400;font-size:34pt;line-height:1.05;margin:2mm 0 3mm}\n.hero .event{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#7D7266}\n.note{position:relative;margin-top:7mm;max-width:150mm;font-family:EvCrimson;font-style:italic;font-size:12.6pt;line-height:1.5;color:#3F3832}\n.rule{height:1px;background:#E3D8CA;margin:6mm 0 5mm}\n.cols{display:flex;gap:11mm}\n.col{flex:1}\nh2{font-family:EvSerif;font-style:italic;font-weight:400;font-size:14pt;margin:1.2mm 0 4mm}\n.del{list-style:none}\n.del li{display:flex;justify-content:space-between;align-items:baseline;padding:2.1mm 0;border-bottom:1px dotted #DDD1C1}\n.del .what{display:flex;align-items:center;gap:2.4mm}\n.dot{width:2.2mm;height:2.2mm;border-radius:50%;border:1px solid #B89B72;flex:none}\n.dot.done{background:#B89B72}\n.dot.edit{background:linear-gradient(90deg,#B89B72 50%,transparent 50%)}\n.del .when{font-size:7.4pt;color:#8C8073;text-align:right}\n.legend{margin-top:2.5mm;font-size:6.6pt;color:#A3988B;display:flex;gap:4mm}\n.legend span{display:flex;align-items:center;gap:1.4mm}\n.legend .dot{width:1.8mm;height:1.8mm}\n.ask{background:#F4EDE3;border-radius:2.5mm;padding:3mm 4.2mm;margin-bottom:2.5mm}\n.ask b{display:block;font-family:EvSerif;font-weight:400;font-size:10.4pt;margin-bottom:.8mm}\n.ask p{color:#5E554C;font-size:7.9pt}\n.bottom{display:flex;gap:11mm;align-items:flex-end}\n.settle{flex:1.15}\n.settle table{width:100%;border-collapse:collapse;font-size:8.2pt}\n.settle td{padding:1.5mm 0;color:#5E554C}\n.settle td:last-child{text-align:right;font-variant-numeric:tabular-nums}\n.settle tr.bal td{border-top:1px solid #CDBFAD;padding-top:2.6mm;color:#2E2925;font-family:EvSerif;font-size:12pt}\n.pay{flex:1.25;font-size:7.6pt;color:#5E554C;display:flex;gap:5mm;align-items:center}\n.qrcard{flex:none;width:33mm;background:#FFFDF9;border:1px solid #E3D8CA;border-radius:2.5mm;padding:2.4mm 2.4mm 1.6mm;text-align:center}\n.qrcard img{width:100%;display:block}\n.qrcard .scan{font-size:5.6pt;letter-spacing:.16em;text-transform:uppercase;color:#A48A63;margin-top:1.2mm}\n.pay .upi{font-family:EvSerif;font-size:10.4pt;color:#2E2925;margin:1mm 0 0}\n.pay .payee{font-size:7pt;color:#9A8B78;margin-bottom:1.8mm}\n.ps{margin-top:5mm;display:flex;gap:4mm}\n.ps div{flex:1;border:1px solid #E3D8CA;border-radius:2.5mm;padding:2.6mm 4mm;font-size:7.6pt;color:#5E554C}\n.ps b{font-family:EvSerif;font-style:italic;font-weight:400;font-size:9.6pt;color:#2E2925;margin-right:1.5mm}\n.sign{margin-top:5mm;padding-top:4mm;border-top:1px solid #E3D8CA;display:flex;justify-content:space-between;align-items:flex-end}\n.sign .s{font-family:EvCrimson;font-style:italic;font-size:15pt;line-height:1.1}\n.sign .s small{display:block;font-family:EvSans;font-style:normal;font-size:7pt;letter-spacing:.2em;text-transform:uppercase;color:#9A8B78;margin-top:1.8mm}\n.sign .contact{text-align:right;font-size:7.2pt;color:#8C8073;line-height:1.8}\n\n.settle td:last-child{white-space:nowrap;padding-left:3mm}";
+const TPL_BODY = "<div class=\"pg fb page\">\n<div class=\"moonbg\"></div>\n\n<div class=\"top\">\n  <div class=\"brand\">\n    <svg width=\"30\" height=\"30\" viewBox=\"0 0 40 40\"><path d=\"M27 6a15 15 0 1 0 7 21A12 12 0 1 1 27 6z\" fill=\"#B89B72\"/></svg>\n    <div><div class=\"name\">Evermoon</div><div class=\"sub\">weddings</div></div>\n  </div>\n  <div class=\"meta\">Final note \u00b7 {{bill_no}}<br>{{bill_date}}<br>Booking ref \u00b7 {{booking_ref}}</div>\n</div>\n\n<div class=\"hero\">\n  <div class=\"cap\">A thank-you note for</div>\n  <h1>{{couple}}</h1>\n  <div class=\"event\">{{event}} &nbsp;\u00b7&nbsp; {{dates}} &nbsp;\u00b7&nbsp; {{venue}}</div>\n</div>\n\n<div class=\"note\">{{message}}</div>\n\n<div class=\"rule\"></div>\n\n<div class=\"cols\">\n  <div class=\"col\">\n    <div class=\"cap\">What's coming your way</div>\n    <h2>Your story, on its way</h2>\n    <ul class=\"del\">{{deliverables}}</ul>\n    <div class=\"legend\"><span><i class=\"dot done\"></i>delivered</span><span><i class=\"dot edit\"></i>in the edit</span><span><i class=\"dot\"></i>coming soon</span></div>\n  </div>\n  <div class=\"col\">\n    <div class=\"cap\">A few little things</div>\n    <h2>Help us finish it beautifully</h2>\n    {{asks}}\n  </div>\n</div>\n\n<div class=\"rule\"></div>\n\n<div class=\"bottom\">\n  <div class=\"settle\">\n    <div class=\"cap\">And, quietly \u2014 the settlement</div>\n    <table>{{lines}}\n      <tr class=\"bal\"><td>Balance to settle</td><td>{{balance}}</td></tr>\n    </table>\n  </div>\n  <div class=\"pay\">\n    <div class=\"qrcard\"><img src=\"data:image/png;base64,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\"><div class=\"scan\">Scan to pay</div></div>\n    <div class=\"paytext\">\n      <div class=\"cap\">Whenever it's convenient</div>\n      <div class=\"upi\">{{upi}}</div>\n      <div class=\"payee\">Adnan Ayoobi</div>\n      {{pay_note}}\n    </div>\n  </div>\n</div>\n\n<div class=\"ps\">\n  <div><b>Want your story in print?</b>Albums from \u20b96,000.</div>\n  <div><b>Know a couple getting married?</b>Send them our way &#9825;</div>\n</div>\n\n<div class=\"sign\">\n  <div class=\"s\">With love, Adnan<small>&amp; the Evermoon team</small></div>\n  <div class=\"contact\">@evermoonweddings \u00b7 WhatsApp {{whatsapp}}<br>evermoonweddings.in</div>\n</div>\n</div>";
+const amt = n => (n < 0 ? "− " : "") + "₹ " + Math.abs(Math.round(n)).toLocaleString("en-IN");
+
+const B = {};
+let textDirty = false;
+const STATUS = [["done","Delivered"],["edit","In the edit"],["soon","Coming soon"]];
+const ASKS = [
+  ["A song that feels like you two?", "Send us one or two songs you love — we'll try to weave them into your highlight film."],
+  ["May we share your story?", "We'd love to post a few frames on @evermoonweddings. Share your Instagram handles so we can tag you — or tell us if you'd rather keep it private."],
+  ["Loved the experience?", "A few kind words on Google or a tag in your stories means the world to a small team like ours."]
+];
+const MOOD = [
+  [/eve/i, "the warm, laughter-filled wedding eve"], [/reception/i, "the glow of the reception"], [/engagement/i, "the sweet nerves of the engagement"],
+  [/nikkah|nikah/i, "the quiet emotions of the nikkah"], [/wedding|marriage/i, "the quiet emotions of the wedding"], [/save/i, "your save the date"],
+  [/haldi|mehendi|mehndi|dholki|rangoli|mylanci/i, null], [/arikuth/i, "the blessings of the arikuth"]
+];
+function mood(n){ for (const [r, t] of MOOD) if (r.test(n)) return t || "the colour and music of the " + n.toLowerCase(); return "the " + n.toLowerCase(); }
+const WORD = ["One","Two","Three","Four","Five","Six","Seven"];
+function messages(){
+  const ev = (B.evNames || []).filter(n => !EV.isSTD(n)), days = B.days || ev.length, occ = B.occasion || "celebration";
+  const out = [];
+  if (ev.length > 1) out.push(`${WORD[Math.min(days, 7) - 1] || "Many"} ${days === 1 ? "day" : "days"}, one beautiful story. From ${mood(ev[0])} to ${ev.slice(1).map(mood).join(", ").replace(/, ([^,]*)$/, " and $1")} — thank you for trusting us with every bit of it. We're already falling in love with the frames, and we can't wait for you to relive them.`);
+  out.push(`Thank you for letting us be a small part of your ${occ}. There were so many moments we're still smiling about while editing, and we can't wait for you to relive them.`);
+  out.push(`It was a joy to capture your ${occ}. Every glance, every laugh and every quiet moment is safe with us now. Your story is on its way, and we hope it makes you smile for years to come.`);
+  return out;
+}
+let msgI = 0;
+function blank(){
+  const t = new Date();
+  Object.assign(B, { couple:"", venue:"", event:"", dates:"", no:"", date:EV.longDate(t), ref:"", phone:"", message:"", km:"",
+    dels:[["Same-day preview","Delivered","done"],["Edited photographs","48 hrs after your selection","edit"],["Cinematic highlight film","1 – 5 weeks","soon"],["All originals + premium gallery","Via Google Drive","soon"]],
+    asks:ASKS.map(a => a.slice()), lines:[["Coverage package",""]], paid:[["Advance received with thanks","5000"]], evNames:[], days:0, occasion:"celebration" });
+  msgI = 0; B.message = messages()[0];
+}
+function fromInvoice(I){
+  blank();
+  const evs = (I.events || []).filter(e => e.name);
+  B.evNames = evs.map(e => e.name);
+  const ds = new Set(evs.map(e => e.date).filter(d => d && !/confirm/i.test(d))); B.days = ds.size || evs.length;
+  const occ = evs.find(e => /wedding|nikkah|nikah/i.test(e.name) && !/eve/i.test(e.name)) ? "wedding" : evs.length === 1 ? evs[0].name.toLowerCase() : "celebration";
+  B.occasion = occ;
+  Object.assign(B, { couple:I.client || "", venue:I.location || "", dates:I.dates || "", phone:I.phone || "", ref:I.no || "", no:(I.no || "ADZ") + "-F",
+    event: EV.joinAnd(evs.filter(e => !EV.isSTD(e.name)).map((e, i) => i ? e.name.toLowerCase() : e.name)) || (I.event || "").replace(/\s*\(.*\)\s*$/, "") });
+  const D = String(I.deliverables || "").split(/\n/).map(x => x.trim()).filter(Boolean), dels = [];
+  if (evs.some(e => EV.isSTD(e.name))) dels.push(["Save the Date photos","Delivered","done"]);
+  dels.push(["Same-day preview","Delivered","done"]);
+  D.forEach(x => {
+    if (/edited photo/i.test(x)) dels.push([x.replace(/professionally /i, "").replace(/photographs?/i, "edited photographs").replace(/edited edited/i, "edited"), "48 hrs after your selection", "edit"]);
+    else if (/reel/i.test(x)) dels.push([x[0].toUpperCase() + x.slice(1), "1 – 3 weeks", "soon"]);
+    else if (/highlight/i.test(x)) dels.push([/cinematic/i.test(x) ? "Cinematic highlight film" : "Highlight video", "1 – 5 weeks", "soon"]);
+    else if (/full-length/i.test(x)) dels.push(["Full-length wedding film", "1 – 5 weeks", "soon"]);
+  });
+  dels.push(["All originals + premium gallery", "Via Google Drive", "soon"]);
+  B.dels = dels;
+  B.lines = (I.prices || []).filter(p => p.label || num(p.amt)).map(p => [String(p.label).replace(/\s*\(.*\)\s*$/, "") + (/collection/i.test(p.label) ? "" : ""), String(num(p.amt) || "")]);
+  if (I.travelMode === "amt" && num(I.travelAmt)) B.lines.push(["Travel", String(num(I.travelAmt))]);
+  if (num(I.discount)) B.lines.push(["Discount", String(-num(I.discount))]);
+  if (!B.lines.length) B.lines = [["Coverage package",""]];
+  B.paid = [["Advance received with thanks", String(num(I.advance) || 5000)]];
+  msgI = 0; B.message = messages()[0];
+}
+function money(){
+  const lines = B.lines.filter(l => l[0].trim() || num(l[1])).map(l => [l[0], (/^\s*[-−–]/.test(l[1]) ? -1 : 1) * num(l[1])]);
+  const km = num(B.km); if (km) lines.push(["Travel · " + km + " km × ₹15", km * 15]);
+  const paid = B.paid.filter(l => num(l[1])).map(l => [l[0], -num(l[1])]);
+  const all = lines.concat(paid), bal = all.reduce((a, l) => a + l[1], 0);
+  return { lines, paid, all, bal };
+}
+function data(){
+  const m = money();
+  return { bill_no:esc(B.no), bill_date:esc(B.date), booking_ref:esc(B.ref), couple:esc(B.couple), event:esc(B.event), dates:esc(B.dates), venue:esc(B.venue),
+    message:esc(B.message),
+    deliverables:B.dels.filter(d => d[0].trim()).map(([w, n, s]) => `<li><span class="what"><i class="dot ${s}"></i>${esc(w)}</span><span class="when">${esc(n)}</span></li>`).join(""),
+    asks:B.asks.filter(a => a[0].trim()).map(([h, p]) => `<div class="ask"><b>${esc(h)}</b><p>${esc(p)}</p></div>`).join(""),
+    lines:m.all.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${amt(b)}</td></tr>`).join(""),
+    balance:amt(m.bal), upi:"adnananuz10@oksbi", pay_note:"<p>Just drop a screenshot on WhatsApp once it's done — and we'll send your film the moment it's ready.</p>", whatsapp:"95622 59950" };
+}
+function fill(){ const d = data(); return TPL_BODY.replace(/\{\{(\w+)\}\}/g, (m, k) => d[k] != null ? d[k] : ""); }
+
+/* ---------- drawing ---------- */
+function drawAll(){
+  ["couple","venue","event","dates","no","date","ref","phone","message","km"].forEach(k => { $("b-" + k).value = B[k]; });
+  drawDels(); drawAsks(); drawRows("lines", B.lines, "Line", "Amount (₹)"); drawRows("paid", B.paid, "Payment", "Amount (₹)"); recalc();
+}
+function drawDels(){
+  $("dels").innerHTML = B.dels.map((d, i) => `<div class="drow" data-n="${i}"><label class="f" style="margin:0"><span>Deliverable</span><input type="text" data-d="0" value="${esc(d[0])}"></label>
+    <label class="f" style="margin:0"><span>When</span><input type="text" data-d="1" value="${esc(d[1])}"></label>
+    <label class="f stsel" style="margin:0"><span>Status</span><select data-d="2">${STATUS.map(([v, l]) => `<option value="${v}"${v === d[2] ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+    <button class="x" type="button" data-act="delD" aria-label="Remove">✕</button></div>`).join("");
+}
+function drawAsks(){
+  $("asks").innerHTML = B.asks.map((a, i) => `<div data-n="${i}" class="ask-ed"><label class="f"><span>Heading</span><input type="text" data-a="0" value="${esc(a[0])}"></label>
+    <label class="f"><span>Text</span><textarea data-a="1" style="min-height:70px">${esc(a[1])}</textarea></label></div>`).join("");
+}
+function drawRows(id, arr, l1, l2){
+  $(id).innerHTML = arr.map((r, i) => `<div class="row" data-n="${i}" data-set="${id}"><label class="f" style="margin:0"><span>${l1}</span><input type="text" data-r="0" value="${esc(r[0])}"></label>
+    <label class="f" style="margin:0"><span>${l2}</span><input type="text" inputmode="numeric" data-r="1" value="${esc(r[1])}"></label>
+    <button class="x" type="button" data-act="delR" aria-label="Remove">✕</button></div>`).join("");
+}
+function recalc(){
+  const m = money();
+  $("sums").innerHTML = m.all.map(([a, b]) => `<div class="sumline"><span>${esc(a)}</span><span>${amt(b)}</span></div>`).join("") +
+    `<div class="sumline big"><span>Balance to settle</span><span>${amt(m.bal)}</span></div>`;
+  if (!$("oText").hidden && !textDirty) setText();
+  if (!$("oPdf").hidden) preview();
+  waLinks();
+}
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.dataset.b){ B[t.dataset.b] = t.value; recalc(); return; }
+  const dr = t.closest(".drow"); if (dr && t.dataset.d){ B.dels[+dr.dataset.n][+t.dataset.d] = t.value; recalc(); return; }
+  const ar = t.closest(".ask-ed"); if (ar && t.dataset.a){ B.asks[+ar.dataset.n][+t.dataset.a] = t.value; recalc(); return; }
+  const rr = t.closest(".row"); if (rr && t.dataset.r){ B[rr.dataset.set][+rr.dataset.n][+t.dataset.r] = t.value; recalc(); }
+});
+document.addEventListener("change", ev => { const t = ev.target, dr = t.closest && t.closest(".drow"); if (dr && t.dataset.d){ B.dels[+dr.dataset.n][2] = t.value; recalc(); } });
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b || !b.dataset.act) return;
+  if (b.dataset.act === "delD"){ B.dels.splice(+b.closest(".drow").dataset.n, 1); drawDels(); recalc(); }
+  if (b.dataset.act === "delR"){ const r = b.closest(".row"); B[r.dataset.set].splice(+r.dataset.n, 1); drawRows(r.dataset.set, B[r.dataset.set], r.dataset.set === "paid" ? "Payment" : "Line", "Amount (₹)"); recalc(); }
+});
+$("addDel").addEventListener("click", () => { B.dels.push(["", "", "soon"]); drawDels(); recalc(); });
+$("addLine").addEventListener("click", () => { B.lines.push(["", ""]); drawRows("lines", B.lines, "Line", "Amount (₹)"); recalc(); });
+$("addPaid").addEventListener("click", () => { B.paid.push(["Paid before the event", ""]); drawRows("paid", B.paid, "Payment", "Amount (₹)"); recalc(); });
+$("nextMsg").addEventListener("click", () => { const M = messages(); msgI = (msgI + 1) % M.length; B.message = M[msgI]; $("b-message").value = B.message; recalc(); });
+
+/* ---------- starting points ---------- */
+function openForm(){
+  $("oText").hidden = true; $("oPdf").hidden = true; textDirty = false; drawAll();
+  $("s2").hidden = false; $("s2").classList.remove("in"); void $("s2").offsetWidth; $("s2").classList.add("in");
+  $("s2").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+const INV = store.get("evm-invoices", []);
+$("pick").innerHTML = INV.length ? INV.slice(0, 12).map((I, i) => `<button type="button" data-inv="${i}"><b>${esc(I.client || "Client")}</b><span>${esc(I.no)}<br>${esc(I.dates || "")}</span></button>`).join("")
+  : `<p class="msg">Invoices you make in Invoice Studio on this device show up here.</p>`;
+$("pick").addEventListener("click", ev => { const b = ev.target.closest("button[data-inv]"); if (b){ fromInvoice(INV[+b.dataset.inv]); openForm(); } });
+$("blank").addEventListener("click", () => { blank(); openForm(); });
+$("again").addEventListener("click", () => { $("s2").hidden = true; window.scrollTo({ top:0, behavior:"smooth" }); });
+if (location.hash === "#from-invoice"){ const no = store.get("evm-from-invoice", ""), I = INV.find(x => x.no === no); if (I){ fromInvoice(I); openForm(); } }
+
+/* ---------- text ---------- */
+function textBill(){
+  const m = money(), icon = { done:"✓", edit:"◐", soon:"○" }, L = [];
+  L.push("*A thank-you note from Evermoon* 🌙", "", "Dear " + B.couple + ",", "", B.message, "", "*What's coming your way*");
+  B.dels.filter(d => d[0].trim()).forEach(d => L.push(icon[d[2]] + " " + d[0] + (d[1] ? " · " + d[1] : "")));
+  L.push("", "*The settlement*"); m.all.forEach(([a, b]) => L.push(a + ": " + amt(b)));
+  L.push("*Balance to settle: " + amt(m.bal) + "*", "", "Pay by UPI: adnananuz10@oksbi (Adnan Ayoobi)", "Just drop a screenshot here once it's done, and we'll send your film the moment it's ready.");
+  L.push("", "P.S. Send us one or two songs you love for your highlight film, and your Instagram handles if we may tag you.", "", "With love, Adnan & the Evermoon team");
+  return L.join("\n");
+}
+function setText(){ $("qtext").value = textBill(); waLinks(); }
+$("qtext").addEventListener("input", () => { textDirty = true; waLinks(); });
+function waLinks(){
+  const n = EV.waNumber(B.phone);
+  [["waText", $("qtext").value], ["waPdf", ""]].forEach(([id, t]) => { const a = $(id); a.hidden = !n; a.href = n ? "https://wa.me/" + n + (t ? "?text=" + encodeURIComponent(t) : "") : "#"; });
+}
+$("goText").addEventListener("click", () => { textDirty = false; setText(); $("tmsg").textContent = ""; $("oText").hidden = false; $("oPdf").hidden = true; $("oText").scrollIntoView({ behavior:"smooth", block:"start" }); });
+$("copy").addEventListener("click", async () => { const ok = await EV.copy($("qtext").value, $("qtext")); $("tmsg").textContent = ok ? "Copied. Paste it in the couple's WhatsApp chat." : "Select the text and copy it."; });
+
+/* ---------- PDF ---------- */
+const fontsReady = (document.fonts && document.fonts.load) ? Promise.all(["12px EvSerif","italic 12px EvSerif","italic 12px EvCrimson","12px EvSans"].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve();
+let pvT = 0;
+function preview(){ clearTimeout(pvT); pvT = setTimeout(() => fontsReady.then(drawPreview), 80); }
+function drawPreview(){
+  const sr = EV.preview($("pv"), TPL_CSS, fill());
+  const pg = sr.querySelector(".pg"), s = pg.querySelector(".sign");
+  const ok = s.getBoundingClientRect().bottom <= pg.getBoundingClientRect().bottom - 4;
+  $("fitmsg").textContent = ok ? "" : "The note is too long for one page. Shorten the message or remove a deliverable.";
+  $("fitmsg").className = ok ? "msg" : "msg bad";
+}
+const pvObs = new ResizeObserver(() => EV.fitPreview($("pv"))); pvObs.observe($("pv"));
+$("goPdf").addEventListener("click", () => { $("dmsg").textContent = ""; $("oPdf").hidden = false; $("oText").hidden = true; preview(); waLinks(); $("oPdf").scrollIntoView({ behavior:"smooth", block:"start" }); });
+let FONTS = null;
+$("dl").addEventListener("click", async () => {
+  const b = $("dl"), m = $("dmsg"); b.disabled = true; b.textContent = "Preparing…"; m.className = "msg"; m.textContent = "";
+  try {
+    await fontsReady;
+    FONTS = FONTS || await EV.fontFaces([["EvSerif","fonts/cardo-400.woff",400,"normal"],["EvSerif","fonts/cardo-400i.woff",400,"italic"],["EvSerif","fonts/dmsans-400.woff",400,"normal","U+20B9,U+2212,U+2661"],
+      ["EvCrimson","fonts/crimson-400i.woff",400,"italic"],["EvCrimson","fonts/dmsans-400.woff",400,"italic","U+20B9,U+2212,U+2661"],["EvSans","fonts/dmsans-400.woff",400,"normal"]]);
+    const ds = EV.parseDates(B.dates), mm = String(B.dates).match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{4})/i);
+    const mon = ds.length ? EV.MON[ds[ds.length - 1].getMonth()] + "_" + ds[ds.length - 1].getFullYear()
+      : mm ? EV.MON.find(M => M.toLowerCase().startsWith(mm[1].toLowerCase())) + "_" + mm[2] : EV.MON[new Date().getMonth()] + "_" + new Date().getFullYear();
+    const name = EV.fileSafe(B.couple) + "_Final_Bill_" + mon + ".pdf";
+    const blob = await EV.makePdf(FONTS + TPL_CSS, fill(), name, "Evermoon Weddings Final Note " + B.no + " " + B.couple);
+    m.textContent = name + " (" + Math.round(blob.size / 1024) + " KB) is downloading. Send it to the couple on WhatsApp.";
+  } catch(e){ m.className = "msg bad"; m.textContent = /secur|taint/i.test(String(e && (e.name + e.message))) ? "This browser can't make the PDF. Open this page on your Mac." : "The PDF wasn't made. Please try again."; }
+  b.disabled = false; b.textContent = "Download PDF";
+});
+}
+</script>
+</body>
+</html>
