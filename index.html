@@ -13,7 +13,7 @@
    IDEA: a wedding's paper trail: enquiry, quotation, invoice, thank-you note
    PICTURE: a thin gold thread with a crescent moon, joining the four steps in order
    COLOUR and TYPE: white ground, ink #161514, gold #a8884f; Cormorant Garamond with Jost
-   LAYOUT: one centred column; the thread, then four large step cards, then quick links */
+   LAYOUT: one centred column; the thread, then the four step cards */
 :root{--bg:#fff;--ink:#161514;--soft:#77726b;--hair:#e9e5df;--wash:#f7f5f2;--gold:#a8884f;--ease:cubic-bezier(.22,.8,.24,1);color-scheme:light}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 'Jost',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -34,14 +34,6 @@ h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clam
 .card.client{background:var(--wash)}
 .copy{all:unset;cursor:pointer;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:8px;display:inline-block}
 @media(max-width:620px){.card{grid-template-columns:minmax(0,1fr);padding:20px}.card .go{justify-self:start;margin-top:8px}}
-.more{margin-top:44px;border-top:1px solid var(--hair);padding-top:30px}
-.more h3{font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);font-weight:400;margin:0 0 14px;text-align:center}
-.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.links a{text-decoration:none;color:var(--ink);border:1px solid var(--hair);padding:11px 18px;font-size:14px;transition:border-color .3s}
-.links a:hover{border-color:var(--ink)}
-.recent{margin-top:26px}
-.recent a{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair);text-decoration:none;color:inherit;font-size:15px}
-.recent a span:last-child{color:var(--soft);font-size:13.5px;text-align:right}
 .msg{text-align:center;color:var(--soft);font-size:13px;min-height:18px;margin:8px 0 0}
 .foot{text-align:center;color:var(--soft);font-size:12.5px;margin-top:56px;letter-spacing:.04em}
 @media (prefers-reduced-motion:no-preference){.steps .card{animation:rise .7s var(--ease) both}.steps .card:nth-child(2){animation-delay:.08s}.steps .card:nth-child(3){animation-delay:.16s}.steps .card:nth-child(4){animation-delay:.24s}}
@@ -55,7 +47,7 @@ h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clam
     <p class="tag">Studio · private</p>
   </header>
   <h1>Every booking, start to finish</h1>
-  <p class="lede">From the client's first message to the final thank-you note. Each step fills in the next, so you never type the same details twice.</p>
+  <p class="lede">Enquiry, package, invoice and final bill. Each step fills in the next, so you never type the same details twice.</p>
 
   <svg class="thread" viewBox="0 0 640 90" role="img" aria-label="Enquiry, quote, invoice and final bill, joined by a gold thread">
     <defs><mask id="cr"><rect width="640" height="90" fill="#fff"/><circle cx="330" cy="20" r="13" fill="#000"/></mask></defs>
@@ -63,7 +55,7 @@ h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clam
     <path d="M40 62 C140 40, 200 84, 240 62 S 360 40, 400 62 S 540 84, 600 62" fill="none" stroke="#a8884f" stroke-width="1" stroke-dasharray="3 5"/>
     <g font-family="Jost, sans-serif" font-size="11" letter-spacing="2" fill="#77726b" text-anchor="middle">
       <circle cx="40" cy="62" r="5" fill="#fff" stroke="#a8884f"/><text x="40" y="86">ENQUIRY</text>
-      <circle cx="240" cy="62" r="5" fill="#fff" stroke="#a8884f"/><text x="240" y="86">QUOTE</text>
+      <circle cx="240" cy="62" r="5" fill="#fff" stroke="#a8884f"/><text x="240" y="86">PACKAGE</text>
       <circle cx="400" cy="62" r="5" fill="#fff" stroke="#a8884f"/><text x="400" y="86">INVOICE</text>
       <circle cx="600" cy="62" r="5" fill="#a8884f"/><text x="600" y="86">FINAL BILL</text>
     </g>
@@ -78,48 +70,28 @@ h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clam
     </div>
     <a class="card" href="quote/">
       <span class="when">When they message</span>
-      <div><h2>Quote Studio</h2><p>Paste their WhatsApp request. Get the quote as text or as your two-page PDF, with deliverables, reels per event and your profit.</p></div>
+      <div><h2>Package &amp; quote</h2><p>Paste their WhatsApp request. Get the quote as text or as your two-page PDF, with deliverables, reels per event and your profit.</p></div>
       <span class="go">Open</span>
     </a>
     <a class="card" href="invoice/">
       <span class="when">When they book</span>
-      <div><h2>Invoice Studio</h2><p>Turn the quote into an ADZ invoice in your Evermoon template, with the advance, balance and policies.</p></div>
+      <div><h2>Invoice</h2><p>Turn the quote into an ADZ invoice in your Evermoon template, with the advance, balance and policies.</p></div>
       <span class="go">Open</span>
     </a>
     <a class="card" href="bill/">
       <span class="when">After the wedding</span>
-      <div><h2>Final Bill Studio</h2><p>A warm thank-you note with deliverables, travel, the balance and your UPI code.</p></div>
+      <div><h2>Final bill</h2><p>A warm thank-you note with deliverables, travel, the balance and your UPI code.</p></div>
       <span class="go">Open</span>
     </a>
   </div>
   <p class="msg" id="cmsg"></p>
 
-  <div class="more">
-    <h3>Recent invoices on this device</h3>
-    <div class="recent" id="recent"></div>
-  </div>
-
-  <div class="more">
-    <h3>Also useful</h3>
-    <div class="links">
-      <a href="https://docs.google.com/spreadsheets/d/1KZ0LHJGRk_fzgP2-BQTA_lRZbNuDqoJyIs8uDey1tfs/edit" target="_blank" rel="noopener">Enquiry requests sheet</a>
-      <a href="https://claude.ai/artifact/CHNP1gDhCZ6cgZELSgTX9g" target="_blank" rel="noopener">Bookings &amp; profit tracker</a>
-      <a href="https://claude.ai/artifact/Wk8MKcLG5HCQtqNQdkRqtZ" target="_blank" rel="noopener">Evermoon Hub</a>
-      <a href="https://www.instagram.com/evermoonweddings/" target="_blank" rel="noopener">@evermoonweddings</a>
-    </div>
-  </div>
   <p class="foot">Evermoon Weddings · Thrissur, Kerala</p>
 </div>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let list = [];
-try { list = JSON.parse(localStorage.getItem("evm-invoices") || "[]"); } catch(e){}
-$("recent").innerHTML = list.length
-  ? list.slice(0, 6).map(I => `<a href="bill/#from-invoice" data-no="${esc(I.no)}"><span>${esc(I.client || "Client")}</span><span>${esc(I.no)} · ${esc(I.dates || "")} · final bill →</span></a>`).join("")
-  : `<p class="msg">Invoices you make in Invoice Studio will show here, ready for their final bill.</p>`;
-$("recent").addEventListener("click", ev => { const a = ev.target.closest("a[data-no]"); if (a){ try { localStorage.setItem("evm-from-invoice", JSON.stringify(a.dataset.no)); } catch(e){} } });
 $("copyLink").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText("https://heyevermoon.netlify.app"); $("cmsg").textContent = "Client link copied: heyevermoon.netlify.app"; }
   catch(e){ $("cmsg").textContent = "Client link: heyevermoon.netlify.app"; }
