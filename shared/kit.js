@@ -182,9 +182,19 @@ EV.makePdf = async function(css, body, fileName, title){
   const pages = [];
   for (const sec of tmp.querySelectorAll(".pg")) pages.push(await EV.raster(css, sec, 2.6));
   const blob = EV.pdf(pages, title);
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  await EV.saveFile(blob, fileName);
   return blob;
+};
+/* inside Claude the page saves through the downloads capability; on the website a normal download link is used */
+EV._dl = null;
+try { if (window.claude && window.claude.use) window.claude.use("downloads").then(x => { EV._dl = x; }).catch(() => {}); } catch(e){}
+EV.saveFile = async function(blob, name){
+  if (EV._dl){
+    try { await EV._dl.save({ filename:name, data:blob }); return; }
+    catch(e){ if (/declin|cancel|abort|denied/i.test(String(e && (e.message || e.code || e)))) throw e; await EV._dl.save({ filename:name, data:new Uint8Array(await blob.arrayBuffer()) }); return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 20000);
 };
 EV.copy = async function(text, area){
   try { await navigator.clipboard.writeText(text); return true; }

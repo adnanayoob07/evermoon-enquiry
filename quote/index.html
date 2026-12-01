@@ -128,7 +128,7 @@ details[open] summary::after{content:"–"}
 <body>
 <div class="wrap">
   <header>
-    <a class="home" id="homeLink" href="../" hidden>← Evermoon Studio</a>
+    <a class="home" id="homeLink" href="../index.html" hidden>← Evermoon Studio</a>
     <p class="brand">EVERMOON</p>
     <p class="tag">Quote studio · private</p>
   </header>
@@ -195,7 +195,7 @@ details[open] summary::after{content:"–"}
         <button class="btn" type="button" id="goText">Quote as text</button>
         <button class="btn" type="button" id="goPdf">Quote as PDF</button>
       </div>
-      <a class="btn ghost" id="toInvoice" href="../invoice/#from-quote" hidden>Make the invoice from this quote</a>
+      <a class="btn ghost" id="toInvoice" href="../invoice/index.html#from-quote" hidden>Make the invoice from this quote</a>
       <p style="text-align:center;margin:22px 0 0"><button class="link" type="button" id="again">Start a new quote</button></p>
     </div>
 
@@ -779,7 +779,7 @@ function fileName(){
   return nm + (d ? "_" + MON[d.getMonth()].slice(0,3) + "_" + d.getFullYear() : "") + "_Quotation.pdf";
 }
 /* ---------- on the Evermoon Studio site: link home and hand the quote to Invoice Studio ---------- */
-const onSite = /netlify\.app$|^localhost$|^127\./.test(location.hostname);
+const onSite = /netlify\.app$|^localhost$|^127\./.test(location.hostname) || /\/quote\/(index\.html)?$/.test(location.pathname);
 $("homeLink").hidden = !onSite; $("toInvoice").hidden = !onSite;
 $("toInvoice").addEventListener("click", () => {
   store.set("evm-from-quote", { client:S.client, greet:S.greet, phone:S.phone, venue:S.venue, dates:S.dates, side:S.side, col:S.col,
