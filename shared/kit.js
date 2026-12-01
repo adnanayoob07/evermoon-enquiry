@@ -155,7 +155,7 @@ EV.raster = async function(css, pageNode, K){
   const blob = await new Promise((ok, no) => { try { c.toBlob(b => b ? ok(b) : no(new Error("empty")), "image/jpeg", 0.9); } catch(e){ no(e); } });
   return { bytes:new Uint8Array(await blob.arrayBuffer()), w:c.width, h:c.height };
 };
-EV.pdf = function(pages, title){
+EV.pdf = function(pages, title, data){
   const enc = new TextEncoder(), parts = [], off = []; let pos = 0;
   const w = s => { const b = typeof s === "string" ? enc.encode(s) : s; parts.push(b); pos += b.length; };
   const obj = id => { off[id] = pos; w(id + " 0 obj\n"); };
@@ -163,7 +163,8 @@ EV.pdf = function(pages, title){
   w("%PDF-1.4\n"); w(new Uint8Array([37, 226, 227, 207, 211, 10]));
   obj(1); w("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
   obj(2); w("<< /Type /Pages /Kids [" + pages.map((p, i) => (4 + 3 * i) + " 0 R").join(" ") + "] /Count " + n + " >>\nendobj\n");
-  obj(3); w("<< /Title (" + title.replace(/[^\x20-\x7e]/g, "").replace(/[()\\]/g, "\\$&") + ") /Author (Evermoon Weddings) >>\nendobj\n");
+  const embed = data ? " /EVMKind (" + data.kind + ") /EVMData (" + EV.b64(JSON.stringify(data.body)) + ")" : "";
+  obj(3); w("<< /Title (" + title.replace(/[^\x20-\x7e]/g, "").replace(/[()\\]/g, "\\$&") + ") /Author (Evermoon Weddings)" + embed + " >>\nendobj\n");
   pages.forEach((p, i) => {
     const pid = 4 + 3 * i, iid = pid + 1, cid = pid + 2, cs = "q " + PW + " 0 0 " + PH + " 0 0 cm /Im" + i + " Do Q";
     obj(pid); w("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im" + i + " " + iid + " 0 R >> >> /Contents " + cid + " 0 R >>\nendobj\n");
@@ -177,11 +178,11 @@ EV.pdf = function(pages, title){
   return new Blob(parts, { type:"application/pdf" });
 };
 /* render every .pg page of a filled template and save the PDF */
-EV.makePdf = async function(css, body, fileName, title){
+EV.makePdf = async function(css, body, fileName, title, data){
   const tmp = document.implementation.createHTMLDocument(""); tmp.body.innerHTML = body;
   const pages = [];
   for (const sec of tmp.querySelectorAll(".pg")) pages.push(await EV.raster(css, sec, 2.6));
-  const blob = EV.pdf(pages, title);
+  const blob = EV.pdf(pages, title, data);
   await EV.saveFile(blob, fileName);
   return blob;
 };
@@ -207,4 +208,143 @@ EV.waNumber = function(p){
   return d.length >= 11 ? d : "";
 };
 EV.fileSafe = s => String(s || "Client").replace(/&/g, " ").replace(/[^A-Za-z0-9 ]/g, "").trim().split(/\s+/).join("_");
+})();
+
+/* ---------- reading quotes and invoices back in (uploaded PDF or pasted text) ---------- */
+(function(){
+const EV = window.EV;
+EV.b64 = s => btoa(unescape(encodeURIComponent(s)));
+EV.unb64 = s => decodeURIComponent(escape(atob(s)));
+const amt = s => { const m = String(s || "").match(/₹\s?([\d,]+)/); return m ? +m[1].replace(/,/g, "") : 0; };
+EV.clean = raw => String(raw || "").replace(/\r/g, "").split("\n").map(l => l.replace(/^\s*\[[^\]]{4,30}\]\s*[^:]{1,40}:\s*/, "").replace(/[*_~]/g, "").trim()).join("\n");
+/* Studio PDFs carry their details inside the file */
+EV.readPdfData = async function(file){
+  const buf = await file.arrayBuffer(), bytes = new Uint8Array(buf);
+  let str = ""; for (let i = 0; i < bytes.length; i += 65536) str += String.fromCharCode.apply(null, bytes.subarray(i, i + 65536));
+  const m = str.match(/\/EVMKind \((\w+)\) \/EVMData \(([A-Za-z0-9+\/=]+)\)/);
+  if (m){ try { return { kind:m[1], body:JSON.parse(EV.unb64(m[2])), buf }; } catch(e){} }
+  return { kind:null, body:null, buf };
+};
+/* other PDFs: read their text with pdf.js */
+EV.pdfText = async function(buf){
+  const V = "3.11.174", base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + V + "/";
+  if (!window.pdfjsLib){
+    await new Promise((ok, no) => { const s = document.createElement("script"); s.src = base + "pdf.min.js"; s.onload = ok; s.onerror = () => no(new Error("pdfjs")); document.head.appendChild(s); });
+  }
+  const lib = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
+  lib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.js";
+  const doc = await lib.getDocument({ data:new Uint8Array(buf), isEvalSupported:false }).promise;
+  const out = [];
+  for (let p = 1; p <= doc.numPages; p++){
+    const tc = await (await doc.getPage(p)).getTextContent(), rows = [];
+    tc.items.forEach(it => { if (!it.str || !it.str.trim()) return; const y = it.transform[5]; let r = rows.find(r => Math.abs(r.y - y) <= 2.5); if (!r){ r = { y, its:[] }; rows.push(r); } r.its.push(it); });
+    rows.sort((a, b) => b.y - a.y).forEach(r => {
+      let line = "", end = null;
+      r.its.sort((a, b) => a.transform[4] - b.transform[4]).forEach(it => { const x = it.transform[4]; if (end !== null) line += x - end > 14 ? "    " : x - end > 1.2 ? " " : ""; line += it.str; end = x + it.width; });
+      out.push(line);
+    });
+  }
+  return out.join("\n");
+};
+const team = t => {
+  const n = (re, one) => { const m = t.match(re); return m ? +m[1] : (one.test(t) ? 1 : 0); };
+  if (/candid\s*&\s*traditional photographers/i.test(t)) t = t.replace(/candid\s*&\s*traditional photographers/i, "2 photographers");
+  if (/candid\s*&\s*traditional videographers/i.test(t)) t = t.replace(/candid\s*&\s*traditional videographers/i, "2 cinematic videographers");
+  return { ph:n(/(\d+)\s+(?:professional\s+)?photographers/i, /photographer|camera photography/i), cin:n(/(\d+)\s+cinematic/i, /cinematic/i),
+           iph:n(/(\d+)\s+iphone/i, /iphone/i), drone:/drone|helicam/i.test(t) };
+};
+const section = (lines, head, heads) => {
+  const i = lines.findIndex(l => l.toUpperCase().replace(/\s+/g, " ").trim() === head); if (i < 0) return [];
+  const out = []; for (let k = i + 1; k < lines.length; k++){ const u = lines[k].toUpperCase().trim(); if (heads.some(h => u === h || u.startsWith(h + " ("))) break; out.push(lines[k]); }
+  return out;
+};
+const field = (lines, key) => { const l = lines.find(x => x.toLowerCase().startsWith(key.toLowerCase() + ":")); return l ? l.slice(key.length + 1).trim() : ""; };
+const bullets = L => L.filter(l => /^\s*[•·-]\s+/.test(l)).map(l => l.replace(/^\s*[•·-]\s+/, "").trim()).filter(Boolean);
+const colOf = ev => ev.some(e => e.cin > 0) ? "full" : ev.some(e => e.iph > 0) ? "iphone" : "photo";
+
+/* the Quote Studio's text quote */
+EV.readQuoteText = function(raw){
+  const t = EV.clean(raw); if (!/YOUR COVERAGE/i.test(t)) return null;
+  const L = t.split("\n").map(l => l.replace(/\s+$/, "")), H = ["YOUR COVERAGE","WHAT YOU RECEIVE","COMPLIMENTARY","INVESTMENT","PAYMENT","GOOD TO KNOW","ALBUMS"];
+  const events = []; let cur = null;
+  section(L, "YOUR COVERAGE", H).forEach(l => {
+    const s = l.trim(); if (!s) return;
+    if (/^[•·-]\s+/.test(s)){ const [name, date] = s.replace(/^[•·-]\s+/, "").split(/\s+·\s+/); cur = { name:(name || "").trim(), date:(date || "").trim(), note:"", ph:0, cin:0, iph:0, drone:false, reels:0 }; events.push(cur); }
+    else if (cur && /^team:/i.test(s)) Object.assign(cur, team(s));
+    else if (cur && /^reels?:/i.test(s)){ cur.reels = (s.match(/\d+/g) || []).reduce((a, b) => a + +b, 0); }
+    else if (cur && !cur.note) cur.note = s;
+  });
+  if (!events.length) return null;
+  const recv = bullets(section(L, "WHAT YOU RECEIVE", H)), comp = bullets(section(L, "COMPLIMENTARY", H)), inv = section(L, "INVESTMENT", H);
+  const ph = recv.map(x => x.match(/^(.+?)\s+professionally edited/i)).find(Boolean);
+  const tot = inv.find(l => /^total:/i.test(l)) || inv.find(l => /complete coverage/i.test(l)) || inv.find(l => /₹/.test(l)) || "";
+  const g = t.match(/Dear\s+([^,\n]+),/);
+  return { client:field(L, "Prepared for"), greet:g ? g[1].trim() : "", phone:"", venue:field(L, "Venue"), dates:field(L, "Dates"), side:field(L, "Coverage for") || "Bride side",
+    col:colOf(events), events, photos:ph ? ph[1] : "", compReel:comp.some(x => /additional reel/i.test(x)), total:amt(tot), no:(t.match(/EVQ-\d+/) || [""])[0] };
+};
+/* the Invoice Studio's text invoice */
+EV.readInvoiceText = function(raw){
+  const t = EV.clean(raw); if (!/ADZ-\d+/.test(t) || !/DELIVERABLES/i.test(t) || !/^PRICE$/im.test(t)) return null;
+  const L = t.split("\n").map(l => l.trim()), H = ["COVERAGE","DELIVERABLES","COMPLIMENTARY","PRICE","PAYMENT"];
+  const events = []; let cur = null;
+  section(L, "COVERAGE", H).forEach(s => {
+    if (!s) return;
+    if (/^[•·-]\s+/.test(s)){ if (cur) cur.lines.push(s.replace(/^[•·-]\s+/, "")); }
+    else { const p = s.split(/\s+·\s+/); cur = p.length > 1 ? { date:p[0], name:p.slice(1).join(" · "), lines:[] } : { date:"", name:s, lines:[] }; events.push(cur); }
+  });
+  const I = { client:field(L, "Client"), event:field(L, "Event"), dates:field(L, "Date(s)"), location:field(L, "Location"), status:field(L, "Status"),
+    no:(t.match(/ADZ-\d+/) || [""])[0], phone:"", events:events.map(e => ({ date:e.date, name:e.name, lines:e.lines.join("\n") })),
+    deliverables:bullets(section(L, "DELIVERABLES", H)).join("\n"), complimentary:bullets(section(L, "COMPLIMENTARY", H)).join("\n"),
+    prices:[], travelMode:"km", travelAmt:"", discount:"", advance:"", mode:"via UPI", due:field(L, "Balance due") || "On the event day" };
+  section(L, "PRICE", H).forEach(s => {
+    const i = s.lastIndexOf(":"); if (i < 0 || /^total/i.test(s)) return;
+    const label = s.slice(0, i).trim(), v = s.slice(i + 1).trim();
+    if (/travel/i.test(label)){ if (/per km/i.test(v)) I.travelMode = "km"; else { I.travelMode = "amt"; I.travelAmt = String(amt(v)); } }
+    else if (/discount/i.test(label)) I.discount = String(amt(v));
+    else I.prices.push({ label, amt:String(amt(v)) });
+  });
+  I.advance = String(amt(field(L, "Advance paid")));
+  return I.client || I.prices.length ? I : null;
+};
+/* older PDFs (made before the studio): read what the labels give */
+EV.readInvoiceLoose = function(raw){
+  const t = String(raw || "").replace(/\r/g, ""); if (!/ADZ-\d+/.test(t)) return null;
+  const grab = re => { const m = t.match(re); return m ? m[1].trim() : ""; };
+  const segs = t.split("\n").map(l => l.split(/\s{3,}/).map(x => x.trim()).filter(Boolean));
+  const flat = [].concat(...segs);
+  const after = key => { for (const row of segs){ const i = row.findIndex(x => x === key || x.startsWith(key + " ")); if (i >= 0) return row[i] === key ? (row[i + 1] || "") : row[i].slice(key.length).trim(); } return ""; };
+  const I = { client:after("Client"), event:after("Event"), dates:after("Date(s)"), location:after("Location"), status:after("Status"), no:grab(/(ADZ-\d+)/), phone:"",
+    events:[], deliverables:"", complimentary:"", prices:[], travelMode:"km", travelAmt:"", discount:"", advance:String(amt(after("Advance paid"))), mode:"via UPI", due:after("Balance due") || "On the event day" };
+  flat.forEach(x => { const m = x.match(/^(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s*·\s*(.+)$/); if (m) I.events.push({ date:m[1], name:m[2], lines:"" }); });
+  segs.forEach(row => row.forEach((x, i) => {
+    if (/collection|package|coverage/i.test(x) && !/details|policy/i.test(x)){ const a = amt(row[i + 1] || x); if (a) I.prices.push({ label:x.replace(/\s*₹.*$/, ""), amt:String(a) }); }
+    if (/^travel (expense|charge)/i.test(x)){ const v = row[i + 1] || ""; if (/per km/i.test(v + x)) I.travelMode = "km"; else if (amt(v)){ I.travelMode = "amt"; I.travelAmt = String(amt(v)); } }
+    if (/^discount$/i.test(x)) I.discount = String(amt(row[i + 1]));
+  }));
+  I.deliverables = flat.filter(x => /^(\d|all original|final delivery)/i.test(x) && /edited photo|original photo|reel|highlight|full-length|drone footage|google drive/i.test(x) && !/additional|same-day|^\d{1,2}\s+[A-Za-z]+\s+\d{4}/i.test(x) && x.length < 70).join("\n");
+  if (!I.prices.length){ const tot = amt(grab(/TOTAL AMOUNT\s+(₹\s?[\d,]+)/i)); if (tot) I.prices.push({ label:"Coverage package", amt:String(tot) }); }
+  return I;
+};
+EV.readQuoteLoose = function(raw){
+  const t = String(raw || "").replace(/\r/g, ""); if (!/EVQ-\d+|Prepared for|Quotation/i.test(t)) return null;
+  const segs = t.split("\n").map(l => l.split(/\s{3,}/).map(x => x.trim()).filter(Boolean));
+  const after = key => {
+    for (let r = 0; r < segs.length; r++){
+      const row = segs[r], i = row.findIndex(x => x.toLowerCase() === key.toLowerCase() || x.toLowerCase().startsWith(key.toLowerCase() + " "));
+      if (i < 0) continue;
+      if (row[i].length > key.length) return row[i].slice(key.length).trim();
+      if (row[i + 1]) return row[i + 1];
+      for (let k = r + 1; k < segs.length && k < r + 5; k++) if (segs[k].length) return segs[k][0];
+      return "";
+    }
+    return "";
+  };
+  const events = [];
+  segs.forEach(row => { if (row.length >= 2 && /^(?:[A-Z][a-z]{2},\s+\d{1,2}\s+[A-Z][a-z]{2}|To be confirmed|Date of choice)/.test(row[0])){ const tm = team(row.slice(2).join(" ") || row[1]); events.push(Object.assign({ name:row[1].replace(/\s{2,}.*/, ""), date:row[0], note:"", reels:0 }, tm)); } });
+  const tot = t.match(/Total\s+(₹\s?[\d,]+)/i);
+  const Q = { client:after("Prepared for"), greet:"", phone:"", venue:after("Venue"), dates:after("Dates"), side:after("Coverage for") || "Bride side",
+    events, photos:"", compReel:false, total:tot ? amt(tot[1]) : 0, no:(t.match(/EVQ-\d+/) || [""])[0] };
+  Q.col = colOf(events); EV.resetReels(events);
+  return Q.client || events.length ? Q : null;
+};
 })();

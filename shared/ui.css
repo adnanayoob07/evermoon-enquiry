@@ -108,3 +108,7 @@ details[open] summary::after{content:"–"}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 140px 36px;gap:12px;align-items:end}
 .row .x{padding:10px 0}
 @media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) 110px 30px}}
+.upl{cursor:pointer;margin-top:0}
+.upl input{display:none}
+.or{text-align:center;color:var(--soft);font-size:13px;letter-spacing:.06em;margin:20px 0 10px}
+.small{font-size:13px;color:var(--soft);text-align:center;margin:26px 0 8px}

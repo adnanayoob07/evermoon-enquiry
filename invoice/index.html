@@ -33,20 +33,23 @@
 
   <section id="s1" class="in">
     <p class="eyebrow">Step one</p>
-    <h1 class="t">Start the invoice</h1>
-    <p class="lede">Start from your last quote, or paste the client's WhatsApp request. You can change everything before you send it.</p>
-    <div id="fromQuote"></div>
-    <textarea id="raw" placeholder="Paste the client's WhatsApp request here…" aria-label="Client's WhatsApp request" style="min-height:150px"></textarea>
+    <h1 class="t">Start from the quote</h1>
+    <p class="lede">Upload the quote PDF, or paste the quote text. A client's WhatsApp request works too. Everything is read for you.</p>
+    <label class="btn upl"><input type="file" id="file" accept="application/pdf,.pdf">Upload the quote PDF</label>
+    <p class="or">or paste the quote text</p>
+    <textarea id="raw" placeholder="Paste the quote text (or the client's WhatsApp request) here…" aria-label="Quote text" style="min-height:150px"></textarea>
     <div class="duo" style="margin-top:14px">
-      <button class="btn" type="button" id="read">Read request</button>
+      <button class="btn" type="button" id="read">Read it</button>
       <button class="btn ghost" type="button" id="blank">Start blank</button>
     </div>
     <p class="msg" id="perr" role="alert"></p>
+    <div id="fromQuote"></div>
   </section>
 
   <section id="s2" hidden>
     <div class="sec">
       <h2>Client</h2>
+      <div id="inote"></div>
       <div class="two">
         <label class="f"><span>Client</span><input type="text" data-i="client" id="i-client"></label>
         <label class="f"><span>Event</span><input type="text" data-i="event" id="i-event"></label>
@@ -363,17 +366,51 @@ function openForm(){
   $("s2").hidden = false; $("s2").classList.remove("in"); void $("s2").offsetWidth; $("s2").classList.add("in");
   $("s2").scrollIntoView({ behavior:"smooth", block:"start" });
 }
+function note(t){ $("inote").innerHTML = t ? `<div class="note"><b>Check</b><ul><li class="warn">${esc(t)}</li></ul></div>` : ""; }
+function loadQuote(Q, warn){
+  blankInvoice(); fromEvents(Q.events || [], Object.assign({ datesText:Q.dates }, Q)); I.fromQuote = Q.no || ""; openForm();
+  note(warn || (Q.no ? "Made from quote " + Q.no + "." : "") + (I.phone ? "" : " Add the client's WhatsApp number if you want to send it from here."));
+}
+function loadInvoice(J, warn){
+  blankInvoice(); Object.assign(I, JSON.parse(JSON.stringify(J)));
+  if (!I.events || !I.events.length) I.events = [{ date:"", name:"", lines:"" }];
+  if (!I.prices || !I.prices.length) I.prices = [{ label:"", amt:"" }];
+  openForm(); note(warn || "This is invoice " + I.no + ". You can change it and download it again.");
+}
+function bad(t){ $("perr").textContent = t; $("perr").className = "msg bad"; }
+$("file").addEventListener("change", async () => {
+  const f = $("file").files[0]; if (!f) return;
+  $("perr").className = "msg"; $("perr").textContent = "Reading " + f.name + "…";
+  try {
+    const R = await EV.readPdfData(f);
+    if (R.kind === "quote"){ $("perr").textContent = ""; loadQuote(R.body); }
+    else if (R.kind === "invoice"){ $("perr").textContent = ""; loadInvoice(R.body); }
+    else {
+      const text = await EV.pdfText(R.buf);
+      const Q = EV.readQuoteText(text) || EV.readQuoteLoose(text), J = Q ? null : (EV.readInvoiceText(text) || EV.readInvoiceLoose(text));
+      if (Q){ $("perr").textContent = ""; loadQuote(Q, "Read from an older quote PDF. Check every detail, especially the team and the price."); }
+      else if (J){ $("perr").textContent = ""; loadInvoice(J, "Read from an older invoice PDF. Check every detail."); }
+      else bad("Couldn't read this PDF. Paste the quote text instead.");
+    }
+  } catch(e){ bad("Couldn't read this PDF. Paste the quote text instead."); }
+  $("file").value = "";
+});
+$("read").addEventListener("click", () => {
+  const raw = $("raw").value; $("perr").textContent = "";
+  const Q = EV.readQuoteText(raw); if (Q) return loadQuote(Q);
+  const J = EV.readInvoiceText(raw); if (J) return loadInvoice(J);
+  const R = EV.readRequest(raw);
+  if (R){ blankInvoice(); fromEvents(R.events, { col:R.col, side:R.side, venue:R.venue, client:R.client, phone:R.phone, datesText:R.datesTxt }); openForm(); return note("Made from the client's request. Add the agreed price."); }
+  const Q2 = EV.readQuoteLoose(raw); if (Q2) return loadQuote(Q2, "Read from older quote text. Check every detail.");
+  const J2 = EV.readInvoiceLoose(raw); if (J2) return loadInvoice(J2, "Read from older invoice text. Check every detail.");
+  bad("Couldn't read that. Paste the whole quote text from Package & quote.");
+});
 const Q = store.get("evm-from-quote", null);
 if (Q && Q.events && Q.events.length){
-  $("fromQuote").innerHTML = `<div class="from"><div><b>${esc(Q.client || "Your last quote")}</b><span>${esc(Q.no || "")} · ${esc(Q.dates || "")} · ${inr(Q.total)}</span></div><button class="btn" type="button" id="useQ">Use this quote</button></div>`;
-  $("useQ").addEventListener("click", () => { blankInvoice(); fromEvents(Q.events, Q); I.fromQuote = Q.no || ""; openForm(); });
+  $("fromQuote").innerHTML = `<p class="small">Or use the last quote made on this device</p><div class="from"><div><b>${esc(Q.client || "Your last quote")}</b><span>${esc(Q.no || "")} · ${esc(Q.dates || "")} · ${inr(Q.total)}</span></div><button class="btn" type="button" id="useQ">Use this quote</button></div>`;
+  $("useQ").addEventListener("click", () => loadQuote(Q));
 }
-$("read").addEventListener("click", () => {
-  const R = EV.readRequest($("raw").value);
-  if (!R){ $("perr").textContent = "Couldn't read that message. Paste the whole request from the enquiry form."; $("perr").className = "msg bad"; return; }
-  $("perr").textContent = ""; blankInvoice(); fromEvents(R.events, { col:R.col, side:R.side, venue:R.venue, client:R.client, phone:R.phone, datesText:R.datesTxt }); openForm();
-});
-$("blank").addEventListener("click", () => { blankInvoice(); openForm(); });
+$("blank").addEventListener("click", () => { blankInvoice(); openForm(); note(""); });
 $("again").addEventListener("click", () => { $("s2").hidden = true; $("raw").value = ""; window.scrollTo({ top:0, behavior:"smooth" }); });
 
 /* ---------- saving, numbering and the final bill hand-off ---------- */
@@ -443,7 +480,7 @@ $("dl").addEventListener("click", async () => {
     const css = FONTS + TPL_CSS.replace("{{HEADER}}", 'url("' + hdr + '")') + FIT[fitLevel];
     const d = data(), first = EV.parseDates(I.dates)[0];
     const name = EV.fileSafe(I.client) + (first ? "_" + first.getDate() + "_" + EV.MON[first.getMonth()] + "_" + first.getFullYear() : "") + ".pdf";
-    const blob = await EV.makePdf(css, invoiceHtml(d), name, "Evermoon Weddings Invoice " + I.no + " " + I.client);
+    const blob = await EV.makePdf(css, invoiceHtml(d), name, "Evermoon Weddings Invoice " + I.no + " " + I.client, { kind:"invoice", body:JSON.parse(JSON.stringify(I)) });
     remember();
     m.textContent = name + " (" + Math.round(blob.size / 1024) + " KB) is downloading. Attach it in the client's WhatsApp chat.";
   } catch(e){ m.className = "msg bad"; m.textContent = /secur|taint/i.test(String(e && (e.name + e.message))) ? "This browser can't make the PDF. Open this page on your Mac." : "The PDF wasn't made. Please try again."; }

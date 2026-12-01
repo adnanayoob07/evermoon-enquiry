@@ -40,15 +40,24 @@
 
   <section id="s1" class="in">
     <p class="eyebrow">Step one</p>
-    <h1 class="t">Choose the booking</h1>
-    <p class="lede">Pick an invoice you made here, or start blank. The thank-you note, deliverables and balance are filled in for you.</p>
+    <h1 class="t">Start from the invoice</h1>
+    <p class="lede">Upload the invoice PDF, or paste the invoice text. The thank-you note, deliverables and balance are filled in for you.</p>
+    <label class="btn upl"><input type="file" id="file" accept="application/pdf,.pdf">Upload the invoice PDF</label>
+    <p class="or">or paste the invoice text</p>
+    <textarea id="raw" placeholder="Paste the invoice text here…" aria-label="Invoice text" style="min-height:150px"></textarea>
+    <div class="duo" style="margin-top:14px">
+      <button class="btn" type="button" id="read">Read it</button>
+      <button class="btn ghost" type="button" id="blank">Start blank</button>
+    </div>
+    <p class="msg" id="perr" role="alert"></p>
+    <p class="small" id="recentLbl">Or pick a recent invoice made on this device</p>
     <div class="pick" id="pick"></div>
-    <button class="btn ghost" type="button" id="blank">Start blank</button>
   </section>
 
   <section id="s2" hidden>
     <div class="sec">
       <h2>The couple</h2>
+      <div id="bnote"></div>
       <div class="two">
         <label class="f"><span>Couple</span><input type="text" data-b="couple" id="b-couple"></label>
         <label class="f"><span>Venue</span><input type="text" data-b="venue" id="b-venue"></label>
@@ -263,12 +272,37 @@ function openForm(){
   $("s2").scrollIntoView({ behavior:"smooth", block:"start" });
 }
 const INV = store.get("evm-invoices", []);
-$("pick").innerHTML = INV.length ? INV.slice(0, 12).map((I, i) => `<button type="button" data-inv="${i}"><b>${esc(I.client || "Client")}</b><span>${esc(I.no)}<br>${esc(I.dates || "")}</span></button>`).join("")
-  : `<p class="msg">Invoices you make in Invoice Studio on this device show up here.</p>`;
-$("pick").addEventListener("click", ev => { const b = ev.target.closest("button[data-inv]"); if (b){ fromInvoice(INV[+b.dataset.inv]); openForm(); } });
-$("blank").addEventListener("click", () => { blank(); openForm(); });
+$("pick").innerHTML = INV.slice(0, 12).map((I, i) => `<button type="button" data-inv="${i}"><b>${esc(I.client || "Client")}</b><span>${esc(I.no)}<br>${esc(I.dates || "")}</span></button>`).join("");
+$("recentLbl").hidden = !INV.length;
+function note(t){ $("bnote").innerHTML = t ? `<div class="note"><b>Check</b><ul><li class="warn">${esc(t)}</li></ul></div>` : ""; }
+function bad(t){ $("perr").textContent = t; $("perr").className = "msg bad"; }
+function loadInv(J, warn){ fromInvoice(J); openForm(); note((warn ? warn + " " : "") + "Add the kilometres travelled and any extra events or hours."); }
+$("file").addEventListener("change", async () => {
+  const f = $("file").files[0]; if (!f) return;
+  $("perr").className = "msg"; $("perr").textContent = "Reading " + f.name + "…";
+  try {
+    const R = await EV.readPdfData(f);
+    if (R.kind === "invoice"){ $("perr").textContent = ""; loadInv(R.body); }
+    else if (R.kind === "quote") bad("This is a quote. Make the invoice from it first in Invoice, then upload the invoice here.");
+    else {
+      const text = await EV.pdfText(R.buf), J = EV.readInvoiceText(text) || EV.readInvoiceLoose(text);
+      if (J){ $("perr").textContent = ""; loadInv(J, "Read from an older invoice PDF, so check every detail."); }
+      else bad("Couldn't read this PDF. Paste the invoice text instead.");
+    }
+  } catch(e){ bad("Couldn't read this PDF. Paste the invoice text instead."); }
+  $("file").value = "";
+});
+$("read").addEventListener("click", () => {
+  const raw = $("raw").value; $("perr").textContent = "";
+  const J = EV.readInvoiceText(raw); if (J) return loadInv(J);
+  if (EV.readQuoteText(raw)) return bad("This is a quote. Make the invoice from it first in Invoice, then paste the invoice here.");
+  const J2 = EV.readInvoiceLoose(raw); if (J2) return loadInv(J2, "Read from older invoice text, so check every detail.");
+  bad("Couldn't read that. Paste the whole invoice text from Invoice.");
+});
+$("pick").addEventListener("click", ev => { const b = ev.target.closest("button[data-inv]"); if (b) loadInv(INV[+b.dataset.inv]); });
+$("blank").addEventListener("click", () => { blank(); openForm(); note(""); });
 $("again").addEventListener("click", () => { $("s2").hidden = true; window.scrollTo({ top:0, behavior:"smooth" }); });
-if (location.hash === "#from-invoice"){ const no = store.get("evm-from-invoice", ""), I = INV.find(x => x.no === no); if (I){ fromInvoice(I); openForm(); } }
+if (location.hash === "#from-invoice"){ const no = store.get("evm-from-invoice", ""), I = INV.find(x => x.no === no); if (I) loadInv(I); }
 
 /* ---------- text ---------- */
 function textBill(){

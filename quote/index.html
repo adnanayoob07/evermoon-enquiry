@@ -743,7 +743,7 @@ async function raster(css, pageNode, K){
   const blob = await new Promise((ok, no) => { try { c.toBlob(b => b ? ok(b) : no(new Error("empty")), "image/jpeg", 0.9); } catch(e){ no(e); } });
   return { bytes:new Uint8Array(await blob.arrayBuffer()), w:c.width, h:c.height };
 }
-function pdf(pages, title){
+function pdf(pages, title, data){
   const enc = new TextEncoder(), parts = [], off = []; let pos = 0;
   const w = s => { const b = typeof s === "string" ? enc.encode(s) : s; parts.push(b); pos += b.length; };
   const obj = id => { off[id] = pos; w(id + " 0 obj\n"); };
@@ -751,7 +751,8 @@ function pdf(pages, title){
   w("%PDF-1.4\n"); w(new Uint8Array([37, 226, 227, 207, 211, 10]));
   obj(1); w("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
   obj(2); w("<< /Type /Pages /Kids [" + pages.map((p, i) => (4 + 3 * i) + " 0 R").join(" ") + "] /Count " + n + " >>\nendobj\n");
-  obj(3); w("<< /Title (" + title.replace(/[^\x20-\x7e]/g, "").replace(/[()\\]/g, "\\$&") + ") /Author (Evermoon Weddings) >>\nendobj\n");
+  const embed = data ? " /EVMKind (quote) /EVMData (" + btoa(unescape(encodeURIComponent(JSON.stringify(data)))) + ")" : "";
+  obj(3); w("<< /Title (" + title.replace(/[^\x20-\x7e]/g, "").replace(/[()\\]/g, "\\$&") + ") /Author (Evermoon Weddings)" + embed + " >>\nendobj\n");
   pages.forEach((p, i) => {
     const pid = 4 + 3 * i, iid = pid + 1, cid = pid + 2, cs = "q " + PW + " 0 0 " + PH + " 0 0 cm /Im" + i + " Do Q";
     obj(pid); w("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im" + i + " " + iid + " 0 R >> >> /Contents " + cid + " 0 R >>\nendobj\n");
@@ -771,7 +772,7 @@ async function buildPdf(){
   const full = A.fonts + css + FIT_CSS[fitLevel] + ".evq{background:#FBF8F4}";
   const pages = [];
   for (const sec of tmp.querySelectorAll("section.page")) pages.push(await raster(full, sec, 2.6));
-  return pdf(pages, "Evermoon Weddings Quotation " + S.no + " " + S.client);
+  return pdf(pages, "Evermoon Weddings Quotation " + S.no + " " + S.client, handoff());
 }
 function fileName(){
   const nm = (S.client || "Client").replace(/&/g, " ").replace(/[^A-Za-z0-9 ]/g, "").trim().split(/\s+/).join("_");
@@ -781,12 +782,12 @@ function fileName(){
 /* ---------- on the Evermoon Studio site: link home and hand the quote to Invoice Studio ---------- */
 const onSite = /netlify\.app$|^localhost$|^127\./.test(location.hostname) || /\/quote\/(index\.html)?$/.test(location.pathname);
 $("homeLink").hidden = !onSite; $("toInvoice").hidden = !onSite;
-$("toInvoice").addEventListener("click", () => {
-  store.set("evm-from-quote", { client:S.client, greet:S.greet, phone:S.phone, venue:S.venue, dates:S.dates, side:S.side, col:S.col,
+function handoff(){
+  return { client:S.client, greet:S.greet, phone:S.phone, venue:S.venue, dates:S.dates, side:S.side, col:S.col,
     events:S.events.map(e => ({ name:e.name, date:e.date, note:e.note, ph:e.ph, cin:e.cin, iph:e.iph, drone:e.drone, reels:e.reels })),
-    photos:S.photos, compReel:S.compReel, total:S.total, no:S.no });
-  markUsed();
-});
+    photos:S.photos, compReel:S.compReel, total:S.total, no:S.no };
+}
+$("toInvoice").addEventListener("click", () => { store.set("evm-from-quote", handoff()); markUsed(); });
 let DL = null;
 try { if (window.claude && window.claude.use) window.claude.use("downloads").then(x => { DL = x; }).catch(() => {}); } catch(e){}
 $("dl").addEventListener("click", async () => {
