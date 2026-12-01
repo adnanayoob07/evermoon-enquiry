@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Evermoon Weddings · Enquiry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#161514;--soft:#77726b;--hair:#e9e5df;--wash:#f7f5f2;--gold:#a8884f;--ease:cubic-bezier(.22,.8,.24,1);color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:44px 22px 72px}
+header{text-align:center;margin-bottom:44px}
+.brand{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:22px;letter-spacing:.42em;margin:0;padding-left:.42em}
+.tag{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;color:var(--soft);font-size:15px;margin:4px 0 0}
+
+/* views */
+.view{opacity:0;transform:translateY(14px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.view.in{opacity:1;transform:none}
+.view.out{opacity:0;transform:translateY(-8px);transition-duration:.25s}
+.eyebrow{text-align:center;font-size:10.5px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin:0 0 14px;padding-left:.38em}
+h1.t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clamp(34px,6vw,46px);line-height:1.12;text-align:center;margin:0 0 12px;letter-spacing:.01em}
+.lede{text-align:center;color:var(--soft);font-size:15px;max-width:440px;margin:0 auto 44px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.on{opacity:1;transform:none}
+
+/* collections */
+.grid{display:grid;gap:34px 26px;grid-template-columns:1fr}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.col{all:unset;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.col:focus-visible .ph{outline:1px solid var(--ink);outline-offset:5px}
+.ph{position:relative;overflow:hidden;aspect-ratio:4/5;background:var(--wash)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.001);transition:transform 1.4s var(--ease),filter .8s var(--ease)}
+.col:hover .ph img{transform:scale(1.06)}
+.col .no{display:block;font-size:10.5px;letter-spacing:.32em;color:var(--gold);margin:0 0 6px}
+.col .body{padding:18px 2px 0}
+.col h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:27px;margin:0;line-height:1.15}
+.col .line{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;color:var(--gold);font-size:17px;margin:2px 0 10px}
+.col p{margin:0 0 12px;font-size:14px;color:var(--soft);max-width:34ch}
+.col .team{font-size:12.5px;color:var(--ink);letter-spacing:.04em;margin:0 0 14px}
+.col .go{display:inline-block;font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:3px;transition:letter-spacing .5s var(--ease),border-color .5s}
+.col:hover .go{letter-spacing:.42em;border-color:var(--gold)}
+
+/* step 2 */
+.back{all:unset;cursor:pointer;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--soft);padding:4px 0;transition:color .3s}
+.back:hover{color:var(--ink)}
+.banner{margin:18px 0 6px}
+.banner .im{position:relative;height:300px;overflow:hidden;background:var(--wash)}
+.banner img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 2.2s var(--ease)}
+.view.in .banner img{transform:scale(1)}
+.banner .cap{text-align:center;padding:20px 0 0}
+.banner .cap b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:30px;display:block;line-height:1.1}
+.banner .cap span{font-size:12.5px;color:var(--soft);letter-spacing:.04em}
+@media(max-width:520px){.banner .im{height:230px}}
+.sec{padding:34px 0 8px;border-top:1px solid var(--hair);margin-top:26px}
+.sec h2{font-size:10.5px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);font-weight:400;margin:0 0 20px}
+label.f{display:block;font-size:12.5px;color:var(--soft);margin:0 0 22px;letter-spacing:.02em}
+label.f span{display:block;margin-bottom:4px}
+input[type=text],input[type=tel],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--hair);padding:8px 0;border-radius:0;outline:none;transition:border-color .4s}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus{border-bottom-color:var(--ink)}
+.grp{margin:0 0 26px;border:0;padding:0;min-width:0}
+.grp legend{font-size:15px;color:var(--ink);margin-bottom:3px;padding:0;font-weight:400}
+.help{font-size:13px;color:var(--soft);margin:0 0 12px;max-width:52ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;padding:9px 16px;border:1px solid var(--hair);background:#fff;font-size:14px;cursor:pointer;user-select:none;transition:background .35s var(--ease),color .35s,border-color .35s,transform .25s var(--ease)}
+.chips label:hover span{border-color:var(--ink)}
+.chips label:active span{transform:scale(.96)}
+.chips input:checked + span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips input:focus-visible + span{outline:1px solid var(--gold);outline-offset:3px}
+.sides{display:grid;gap:10px}
+.side{position:relative;display:block}
+.side input{position:absolute;opacity:0;pointer-events:none}
+.side .box{display:block;border:1px solid var(--hair);padding:16px 18px;cursor:pointer;transition:border-color .4s,background .4s,box-shadow .4s}
+.side:hover .box{border-color:var(--ink)}
+.side b{display:block;font-weight:500;font-size:15px;margin-bottom:3px}
+.side em{display:block;font-style:normal;font-size:13px;color:var(--soft)}
+.side input:checked + .box{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--wash)}
+.side input:focus-visible + .box{outline:1px solid var(--gold);outline-offset:3px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;background:var(--ink);color:#fff;padding:17px 18px;font:inherit;font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:400;margin-top:34px;border:0;cursor:pointer;transition:background .4s,letter-spacing .5s var(--ease)}
+.btn:hover{background:#000;letter-spacing:.42em}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+#err{color:#a3392b;font-size:13px;text-align:center;min-height:20px;margin:12px 0 0}
+.foot{text-align:center;color:var(--soft);font-size:12px;margin-top:16px}
+dl.sum{margin:0 0 6px}
+dl.sum div{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:14px}
+dl.sum dt{flex:0 0 38%;color:var(--soft)}
+dl.sum dd{margin:0;flex:1;word-break:break-word}
+.done{text-align:center;padding:30px 0 10px}
+.again{display:inline-block;margin-top:26px;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:3px}
+.done .ring{width:62px;height:62px;border:1px solid var(--gold);border-radius:50%;margin:0 auto 26px;display:grid;place-items:center;color:var(--gold);font-size:26px;font-family:'Cormorant Garamond',serif}
+.reviews{text-align:center;margin:64px auto 0;max-width:520px;padding:0 6px}
+.reviews .mk{font-family:'Cormorant Garamond',Georgia,serif;font-size:54px;line-height:.6;color:var(--gold);display:block;height:26px}
+.rstack{display:grid}
+.rev{grid-area:1/1;margin:0;opacity:0;transform:translateY(8px);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
+.rev.on{opacity:1;transform:none;pointer-events:auto}
+.rev blockquote{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;font-size:clamp(20px,3.5vw,24px);line-height:1.45;color:var(--ink)}
+.rev figcaption{margin-top:16px;font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--soft)}
+.rdots{display:flex;justify-content:center;gap:10px;margin-top:26px}
+.rdots button{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:#d9d4ca;cursor:pointer;transition:background .4s,transform .4s}
+.rdots button.on{background:var(--gold);transform:scale(1.25)}
+.site-foot{text-align:center;margin-top:72px;padding-top:40px;border-top:1px solid var(--hair)}
+.site-foot .ft-q{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;font-size:20px;color:var(--ink);margin:0 0 16px}
+.site-foot .ft-wa{display:inline-block;text-decoration:none;color:var(--ink);border:1px solid var(--ink);padding:13px 26px;font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;transition:background .4s,color .4s,letter-spacing .5s var(--ease)}
+.site-foot .ft-wa:hover{background:var(--ink);color:#fff;letter-spacing:.4em}
+.site-foot .ft-num{display:block;font-size:12.5px;color:var(--soft);margin:12px 0 30px;letter-spacing:.06em}
+.site-foot .ft-lbl{font-size:10px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin:0 0 10px;padding-left:.38em}
+.site-foot .ft-ig{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px}
+.site-foot .ft-ig a{color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.04em;border-bottom:1px solid transparent;padding-bottom:2px;transition:border-color .4s,color .4s}
+.site-foot .ft-ig a:hover{border-color:var(--gold);color:var(--gold)}
+.site-foot .ft-copy{font-size:11px;color:var(--soft);letter-spacing:.14em;margin:34px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="brand">EVERMOON</p>
+    <p class="tag">Weddings · Films &amp; Stories</p>
+  </header>
+
+  <!-- STEP 1 -->
+  <section id="s1" class="view">
+    <p class="eyebrow">Step one</p>
+    <h1 class="t">Choose your collection</h1>
+    <p class="lede">Pick the one that feels closest to your day. You will fine-tune the team on the next page.</p>
+    <div class="grid">
+      <button class="col rv" type="button" data-col="photo">
+        <div class="ph"><img src="img/c-photo.jpg" alt="Bride in a white dress and red dupatta" loading="eager" style="object-position:50% 22%"></div>
+        <div class="body">
+          <span class="no">01</span><h3>Camera Photos</h3><p class="line">Photographs only</p>
+          <p>Your celebration photographed by one dedicated photographer on a professional camera. Candid moments, portraits and family frames, beautifully edited.</p>
+          <p class="team">1 photographer</p><span class="go">Choose</span>
+        </div>
+      </button>
+      <button class="col rv" type="button" data-col="iphone">
+        <div class="ph"><img src="img/c-iphone.jpg" alt="Couple twirling" loading="eager" style="object-position:50% 62%"></div>
+        <div class="body">
+          <span class="no">02</span><h3>Camera Photos + iPhone Video</h3><p class="line">Photographs and iPhone videography</p>
+          <p>A photographer shoots your photographs on a professional camera, while a videographer captures your moments, reels and stories on an iPhone.</p>
+          <p class="team">1 photographer · 1 iPhone videographer</p><span class="go">Choose</span>
+        </div>
+      </button>
+      <button class="col rv" type="button" data-col="full">
+        <div class="ph"><img src="img/c-full.jpg" alt="Couple on the wedding stage" loading="lazy" style="object-position:50% 40%"></div>
+        <div class="body">
+          <span class="no">03</span><h3>Full Camera</h3><p class="line">Photo and video, all on camera</p>
+          <p>Captured by two people on professional cameras: a photographer for your photographs and a cinematic videographer for your film. Add more crew if your celebration needs it.</p>
+          <p class="team">1 photographer · 1 cinematic videographer</p><span class="go">Choose</span>
+        </div>
+      </button>
+      <button class="col rv" type="button" data-col="unsure">
+        <div class="ph"><img src="img/c-discuss.jpg" alt="Couple in Kerala traditional attire" loading="lazy" style="object-position:50% 45%"></div>
+        <div class="body">
+          <span class="no">04</span><h3>Let&rsquo;s Discuss</h3><p class="line">Not sure yet</p>
+          <p>Not sure which suits you? Tell us about your day and we will talk it through and suggest the right collection.</p>
+          <p class="team">Guided by our team</p><span class="go">Choose</span>
+        </div>
+      </button>
+    </div>
+
+    <section class="reviews rv" aria-label="Client reviews">
+      <span class="mk">&ldquo;</span>
+      <div class="rstack" id="rstack"><figure class="rev on"><blockquote>From the very first picture, I was stunned. Everything turned out far beyond what I expected.</blockquote><figcaption>Rachana &middot; Bride</figcaption></figure><figure class="rev"><blockquote>Absolutely loved our pre-wedding shoot! More than just photographs, you captured our beautiful memories. We are so happy with the entire experience.</blockquote><figcaption>Rifa &middot; Pre-wedding</figcaption></figure><figure class="rev"><blockquote>We are beyond happy with the photography! The team was professional, friendly, and made us feel comfortable throughout the day. The photos turned out natural, vibrant, and full of emotion.</blockquote><figcaption>Farsana &middot; Wedding</figcaption></figure><figure class="rev"><blockquote>Every photo is natural, vibrant, and full of emotion. You made everyone feel comfortable, and the memories are something our family will always cherish.</blockquote><figcaption>Rena &middot; Engagement</figcaption></figure><figure class="rev"><blockquote>Best that I have ever seen. Lively moments and pictures. All the family members enjoyed it and will definitely recommend.</blockquote><figcaption>Rajagopalan &middot; Family</figcaption></figure><figure class="rev"><blockquote>Excellent photos, so aesthetic and up to our expectations, or maybe more.</blockquote><figcaption>Dr Adityan R Varier &middot; Client</figcaption></figure><figure class="rev"><blockquote>Very happy with the work of Mr. Adnan. The photos were really wonderful and aesthetic.</blockquote><figcaption>Arivazagan &middot; Family shoot</figcaption></figure></div>
+      <div class="rdots" id="rdots"><button type="button" aria-label="Review 1" class="on"></button><button type="button" aria-label="Review 2"></button><button type="button" aria-label="Review 3"></button><button type="button" aria-label="Review 4"></button><button type="button" aria-label="Review 5"></button><button type="button" aria-label="Review 6"></button><button type="button" aria-label="Review 7"></button></div>
+    </section>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2" class="view" hidden>
+    <button class="back" type="button" id="change">← Collections</button>
+    <div class="banner"><div class="im"><img id="bn" alt=""></div><div class="cap"><b id="pk-name"></b><span id="pk-sub"></span></div></div>
+
+    <div class="sec">
+      <h2>About you</h2>
+      <label class="f"><span>Bride &amp; groom names</span><input type="text" id="couple" autocomplete="off"></label>
+      <label class="f"><span>Your name</span><input type="text" id="name" autocomplete="name"></label>
+      <label class="f"><span>WhatsApp number</span><input type="tel" id="phone" inputmode="tel" autocomplete="tel"></label>
+    </div>
+
+    <div class="sec">
+      <h2>Which side are we covering?</h2>
+      <div class="sides">
+        <label class="side"><input type="radio" name="side" value="Bride side"><span class="box"><b>Bride side</b><em>We cover the bride's family side, the bride's solos and the events related to the couple. Our main priority is the bride's family.</em></span></label>
+        <label class="side"><input type="radio" name="side" value="Groom side"><span class="box"><b>Groom side</b><em>We cover the groom's family side, the groom's solos and the events related to the couple. Our main priority is the groom's family.</em></span></label>
+        <label class="side"><input type="radio" name="side" value="Both sides"><span class="box"><b>Both sides</b><em>We cover the bride's family and the groom's family, arriving at both homes, along with the couple's solos and events.</em></span></label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Your events</h2>
+      <fieldset class="grp"><legend>Which events do you need us for?</legend>
+        <p class="help">Select all that apply.</p>
+        <div class="chips">
+          <label><input type="checkbox" name="events" value="Save the Date"><span>Save the Date</span></label>
+          <label><input type="checkbox" name="events" value="Engagement"><span>Engagement</span></label>
+          <label><input type="checkbox" name="events" value="Dholki / Mehendi"><span>Dholki / Mehendi</span></label>
+          <label><input type="checkbox" name="events" value="Arikuth"><span>Arikuth</span></label>
+          <label><input type="checkbox" name="events" value="Wedding Eve"><span>Wedding Eve</span></label>
+          <label><input type="checkbox" name="events" value="Wedding / Nikkah"><span>Wedding / Nikkah</span></label>
+          <label><input type="checkbox" name="events" value="Reception"><span>Reception</span></label>
+        </div>
+      </fieldset>
+      <label class="f"><span>Date(s)</span><input type="text" id="dates" placeholder="e.g. 17 &amp; 18 July 2027"></label>
+      <label class="f"><span>Venue &amp; city</span><input type="text" id="venue"></label>
+    </div>
+
+    <div class="sec">
+      <h2 id="crewTitle">Your team</h2>
+      <div id="crew"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Little extras</h2>
+      <fieldset class="grp" id="viGroup"><legend>iPhone reels videographer</legend>
+        <p class="help">A videographer shooting quick, social-ready reels and behind-the-scenes moments on an iPhone, alongside the main camera team.</p>
+        <div class="chips">
+          <label><input type="radio" name="vi" value="None"><span>None</span></label>
+          <label><input type="radio" name="vi" value="1"><span>1</span></label>
+          <label><input type="radio" name="vi" value="2"><span>2</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="grp"><legend>Drone</legend>
+        <p class="help">Aerial shots of the venue and procession.</p>
+        <div class="chips">
+          <label><input type="radio" name="drone" value="Yes please"><span>Yes please</span></label>
+          <label><input type="radio" name="drone" value="Not needed"><span>Not needed</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="grp"><legend>Interested in an album?</legend>
+        <div class="chips">
+          <label><input type="radio" name="album" value="Magazine album"><span>Magazine</span></label>
+          <label><input type="radio" name="album" value="Book album"><span>Book</span></label>
+          <label><input type="radio" name="album" value="Wedding album"><span>Wedding</span></label>
+          <label><input type="radio" name="album" value="Digital only"><span>Digital only</span></label>
+          <label><input type="radio" name="album" value="Decide later"><span>Decide later</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="sec">
+      <h2>Almost done</h2>
+      <fieldset class="grp"><legend>How did you hear about us?</legend>
+        <div class="chips">
+          <label><input type="radio" name="src" value="Instagram"><span>Instagram</span></label>
+          <label><input type="radio" name="src" value="Instagram / Facebook ad"><span>An Instagram or Facebook ad</span></label>
+          <label><input type="radio" name="src" value="Saw us at a wedding"><span>Saw you at a wedding</span></label>
+          <label><input type="radio" name="src" value="Friend or family"><span>Friend or family</span></label>
+          <label><input type="radio" name="src" value="Google"><span>Google</span></label>
+          <label><input type="radio" name="src" value="Other"><span>Other</span></label>
+        </div>
+      </fieldset>
+      <label class="f"><span>Anything else we should know?</span><textarea id="notes"></textarea></label>
+    </div>
+
+    <button class="btn" type="button" id="toReview">Review my request</button>
+    <p id="err" role="alert"></p>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="s3" class="view" hidden>
+    <p class="eyebrow">Final step</p>
+    <h1 class="t">Review &amp; send</h1>
+    <p class="lede">Check your details below. When everything looks right, send them to us on WhatsApp. The message is already written for you, so just press send.</p>
+    <dl class="sum" id="sum"></dl>
+    <a class="btn" id="send" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+    <button class="btn ghost" type="button" id="edit">Edit my details</button>
+  </section>
+
+  <!-- DONE -->
+  <section id="s4" class="view" hidden>
+    <div class="done">
+      <div class="ring">✓</div>
+      <h1 class="t">Almost there</h1>
+      <p class="lede" style="margin-bottom:0">Your request is ready in WhatsApp. Just press send, and we will reply with your personalised quotation shortly.</p>
+      <a class="again" id="again" href="#" target="_blank" rel="noopener">WhatsApp didn’t open? Tap here</a>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <p class="ft-q">Prefer to talk first?</p>
+    <a class="ft-wa" href="https://wa.me/919562259950?text=Hi%20Evermoon%20Weddings%20%F0%9F%8C%99%20I%27d%20like%20to%20know%20more%20about%20your%20wedding%20collections." target="_blank" rel="noopener">Chat with us on WhatsApp</a>
+    <span class="ft-num">+91 95622 59950</span>
+    <p class="ft-lbl">See our work</p>
+    <div class="ft-ig">
+      <a href="https://www.instagram.com/evermoonweddings/" target="_blank" rel="noopener">@evermoonweddings</a>
+      <a href="https://www.instagram.com/adnangraphy_/" target="_blank" rel="noopener">@adnangraphy_</a>
+    </div>
+    <p class="ft-copy">EVERMOON WEDDINGS · THRISSUR, KERALA</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* Zapier catch-hook URL: a background copy of each request goes to the enquiry sheet. */
+  var HOOK = "https://hooks.zapier.com/hooks/catch/29569980/jfydq6esuhcUaPp/";
+  var WA = "919562259950";
+  var $ = function(id){ return document.getElementById(id); };
+  var radio = function(n){ var el = document.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ""; };
+  var checks = function(n){ return Array.prototype.map.call(document.querySelectorAll('input[name="' + n + '"]:checked'), function(e){ return e.value; }).join(", "); };
+  var v = function(id){ return $(id) ? $(id).value.trim() : ""; };
+
+  function chips(name, opts){
+    return '<div class="chips">' + opts.map(function(o){
+      return '<label><input type="radio" name="' + name + '" value="' + o + '"><span>' + o + '</span></label>';
+    }).join("") + '</div>';
+  }
+  function group(name, legend, help, opts){
+    return '<fieldset class="grp"><legend>' + legend + '</legend>' + (help ? '<p class="help">' + help + '</p>' : '') + chips(name, opts) + '</fieldset>';
+  }
+
+  var XP = ["No, one is enough","1 extra","2 extra"];
+  var COLS = {
+    photo: { name:"Camera Photos", sub:"Photographs only · 1 photographer included", img:"img/c-photo.jpg", pos:"50% 16%", base:"1 photographer", title:"Your team", showVi:true,
+      crew:function(){ return group("xph","Need an extra photographer?","Your collection includes 1 photographer on a professional camera. An extra photographer lets us cover two places at once, for example both the bride's and groom's homes, or the stage and the family.",XP); },
+      rows:function(){ return [["Extra photographers",radio("xph")]]; } },
+    iphone: { name:"Camera Photos + iPhone Video", sub:"1 photographer + 1 iPhone videographer included", img:"img/c-iphone.jpg", pos:"50% 30%", base:"1 photographer + 1 iPhone videographer", title:"Your team", showVi:false,
+      crew:function(){ return group("xph","Need an extra photographer?","Your collection includes 1 photographer, who captures your photographs on a professional camera.",XP) +
+                              group("xvi","Need an extra iPhone videographer?","Your collection includes 1 iPhone videographer, who captures your moments, reels and stories.",XP); },
+      rows:function(){ return [["Extra photographers",radio("xph")],["Extra iPhone videographers",radio("xvi")]]; } },
+    full: { name:"Full Camera", sub:"Photo and video on camera · 1 photographer + 1 cinematic videographer included", img:"img/c-full.jpg", pos:"50% 30%", base:"1 photographer + 1 cinematic videographer", title:"Your team", showVi:true,
+      crew:function(){ return group("xph","Need an extra photographer?","Your collection includes 1 photographer, who captures your photographs on a professional camera.",XP) +
+                              group("xvc","Need an extra cinematic videographer?","Your collection includes 1 cinematic videographer, who captures your film on a professional camera.",XP); },
+      rows:function(){ return [["Extra photographers",radio("xph")],["Extra cinematic videographers",radio("xvc")]]; } },
+    unsure: { name:"Let's Discuss", sub:"We will talk it through and suggest the right collection", img:"img/c-discuss.jpg", pos:"50% 38%", base:"To be discussed with our team", title:"Help us suggest", showVi:false,
+      crew:function(){ return group("matter","What matters most to you?","",["Photographs","A wedding film","Both equally","Reels for social media"]) +
+                              group("guests","Roughly how many guests?","",["Under 200","200 to 500","500+","Not sure"]) +
+                              '<label class="f"><span>Describe your dream coverage in a line or two</span><textarea id="dream"></textarea></label>'; },
+      rows:function(){ return [["Matters most",radio("matter")],["Guests",radio("guests")],["In their words",v("dream")]]; } }
+  };
+  var cur = null, active = "s1";
+
+  function show(id){
+    var from = $(active), to = $(id);
+    function enter(){
+      to.hidden = false; window.scrollTo(0,0);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ to.classList.add("in"); }); });
+      active = id;
+    }
+    if (from && from !== to){
+      from.classList.remove("in"); from.classList.add("out");
+      setTimeout(function(){ from.hidden = true; from.classList.remove("out"); enter(); }, 260);
+    } else { enter(); }
+  }
+
+  /* scroll reveal for collection cards */
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("on"); io.unobserve(e.target); } });
+  }, {threshold:.12}) : null;
+  Array.prototype.forEach.call(document.querySelectorAll(".rv"), function(el, i){
+    el.style.transitionDelay = (i % 2) * 120 + "ms";
+    if (io) io.observe(el); else el.classList.add("on");
+  });
+
+  function pick(key){
+    cur = key; var c = COLS[key];
+    $("pk-name").textContent = c.name; $("pk-sub").textContent = c.sub;
+    $("bn").src = c.img; $("bn").style.objectPosition = c.pos;
+    $("viGroup").hidden = !c.showVi;
+    $("crewTitle").textContent = c.title; $("crew").innerHTML = c.crew();
+    show("s2");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".col"), function(b){
+    b.addEventListener("click", function(){ pick(b.getAttribute("data-col")); });
+  });
+  $("change").addEventListener("click", function(){ show("s1"); });
+  $("edit").addEventListener("click", function(){ show("s2"); });
+
+  function rows(){
+    var c = COLS[cur];
+    return [["Collection",c.name],["Team included",c.base]].concat(c.rows()).concat([
+      ["Bride & groom",v("couple")],["Name",v("name")],["WhatsApp",v("phone")],
+      ["Covering",radio("side")],["Events",checks("events")],["Date(s)",v("dates")],["Venue & city",v("venue")],
+      ["iPhone reels videographer",radio("vi")],["Drone",radio("drone")],["Album",radio("album")],["Heard about us",radio("src")],["Notes",v("notes")]
+    ]).filter(function(x){ return x[1]; });
+  }
+  function message(){
+    var lines = ["Hello Evermoon Weddings 🌙","I’d like a quotation for our celebration.","","*EVERMOON ENQUIRY*"];
+    rows().forEach(function(r){ lines.push(r[0] + ": " + r[1].replace(/\s*\n\s*/g, " ")); });
+    return lines.join("\n");
+  }
+  function payload(){
+    var o = { submittedAt:new Date().toISOString(), collection:COLS[cur].name, collectionKey:cur, teamIncluded:COLS[cur].base,
+      couple:v("couple"), name:v("name"), phone:v("phone"), side:radio("side"), events:checks("events"), dates:v("dates"), venue:v("venue"),
+      extraPhotographers:radio("xph"), extraVideographers:(radio("xvc")||radio("xvi")), photographers:radio("ph"), cinematicVideographers:radio("vc"),
+      iphoneVideographers:(cur==="iphone"?"1 included":"")||radio("vi"), drone:radio("drone"), album:radio("album"), matterMost:radio("matter"), guests:radio("guests"), dream:v("dream"), notes:v("notes"), source:radio("src") };
+    o.summary = rows().map(function(r){ return r[0] + ": " + r[1]; }).join("\n");
+    return o;
+  }
+
+  $("toReview").addEventListener("click", function(){
+    var missing = [];
+    if (!v("couple")) missing.push("the couple’s names");
+    if (!v("phone")) missing.push("your WhatsApp number");
+    if (!radio("side")) missing.push("which side to cover");
+    if (!checks("events")) missing.push("at least one event");
+    if (!v("dates")) missing.push("the date(s)");
+    if (missing.length){ $("err").textContent = "Please add " + missing.join(", ") + "."; return; }
+    $("err").textContent = "";
+    var dl = $("sum"); dl.innerHTML = "";
+    rows().forEach(function(r){
+      var d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = r[0]; dd.textContent = r[1]; d.appendChild(dt); d.appendChild(dd); dl.appendChild(d);
+    });
+    var wa = "https://wa.me/" + WA + "?text=" + encodeURIComponent(message());
+    $("send").href = wa; $("again").href = wa;
+    show("s3");
+  });
+
+  /* Tapping the link opens WhatsApp with the request typed; a copy is also logged to the enquiry sheet. */
+  $("send").addEventListener("click", function(){
+    if (HOOK){ try { fetch(HOOK, { method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams(payload()).toString() }).catch(function(){}); } catch(e){} }
+    setTimeout(function(){ show("s4"); }, 700);
+  });
+
+  var revs=document.querySelectorAll(".rev"), dots=document.querySelectorAll("#rdots button"), ri=0, rt;
+  function showRev(n){ ri=(n+revs.length)%revs.length;
+    for(var k=0;k<revs.length;k++){ revs[k].classList.toggle("on",k===ri); dots[k].classList.toggle("on",k===ri); } }
+  function rstart(){ clearInterval(rt); rt=setInterval(function(){ showRev(ri+1); },7000); }
+  for(var d=0;d<dots.length;d++){ (function(n){ dots[n].addEventListener("click",function(){ showRev(n); rstart(); }); })(d); }
+  if(revs.length>1) rstart();
+
+  show("s1");
+})();
+</script>
+</body>
+</html>
