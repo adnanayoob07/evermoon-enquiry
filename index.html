@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Evermoon · Quote Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet studio tool, the same calm white and gold as the Evermoon enquiry page
+   IDEA: a photographer's order book: paste the request, check it, price it, send it
+   PICTURE: the live two-page Evermoon quotation itself, previewed as paper
+   COLOUR and TYPE: white ground, ink #161514, gold #a8884f; Cormorant Garamond with Jost
+   LAYOUT: one calm column, steps from top to bottom, the quote at the end */
+@font-face{font-family:'Cardo';src:url(fonts/cardo-400.woff) format('woff');font-weight:400;font-style:normal}
+@font-face{font-family:'Cardo';src:url(fonts/cardo-400i.woff) format('woff');font-weight:400;font-style:italic}
+@font-face{font-family:'Cardo';src:url(fonts/mont-400.woff) format('woff');unicode-range:U+20B9}
+@font-face{font-family:'Montserrat';src:url(fonts/mont-400.woff) format('woff');font-weight:400}
+@font-face{font-family:'Montserrat';src:url(fonts/mont-600.woff) format('woff');font-weight:600}
+:root{--bg:#fff;--ink:#161514;--soft:#77726b;--hair:#e9e5df;--wash:#f7f5f2;--gold:#a8884f;--ease:cubic-bezier(.22,.8,.24,1);color-scheme:light}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:300;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:44px 22px 80px}
+header{text-align:center;margin-bottom:40px}
+.brand{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:22px;letter-spacing:.42em;margin:0;padding-left:.42em}
+.tag{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;color:var(--soft);font-size:16px;margin:4px 0 0}
+.eyebrow{text-align:center;font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin:0 0 14px;padding-left:.38em}
+h1.t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clamp(34px,6vw,46px);line-height:1.1;text-align:center;margin:0 0 12px;text-wrap:balance}
+.lede{text-align:center;color:var(--soft);font-size:15px;max-width:460px;margin:0 auto 30px}
+.in{animation:rise .6s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.in{animation:none}}
+.sec{padding:34px 0 8px;border-top:1px solid var(--hair);margin-top:30px}
+.sec h2{font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);font-weight:400;margin:0 0 22px}
+label.f{display:block;font-size:13px;color:var(--soft);margin:0 0 20px}
+label.f span{display:block;margin-bottom:3px}
+input[type=text],input[type=tel],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--hair);padding:8px 0;border-radius:0;outline:none;transition:border-color .4s}
+textarea{resize:vertical}
+input:focus,textarea:focus{border-bottom-color:var(--ink)}
+#raw{border:1px solid var(--hair);padding:14px 16px;min-height:190px;font-size:15px;line-height:1.5}
+#raw:focus{border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;padding:10px 16px;border:1px solid var(--hair);background:#fff;font-size:14px;cursor:pointer;user-select:none;transition:background .35s var(--ease),color .35s,border-color .35s}
+.chips label:hover span{border-color:var(--ink)}
+.chips input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips input:focus-visible+span{outline:1px solid var(--gold);outline-offset:3px}
+.lbl{font-size:13px;color:var(--soft);margin:0 0 8px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;background:var(--ink);color:#fff;padding:17px 18px;font:inherit;font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:400;margin-top:18px;border:1px solid var(--ink);cursor:pointer;transition:background .4s,letter-spacing .5s var(--ease)}
+.btn:hover{background:#000;letter-spacing:.4em}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.ghost:hover{background:var(--wash)}
+.btn[disabled]{opacity:.5;cursor:default}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo .btn{margin-top:0}
+.link{all:unset;cursor:pointer;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:3px}
+.msg{font-size:13.5px;text-align:center;min-height:20px;margin:12px 0 0;color:var(--soft)}
+.msg.bad{color:#a3392b}
+.note{background:var(--wash);padding:16px 18px;font-size:14px;margin:0 0 24px}
+.note b{font-weight:500}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note .warn{color:#8a5a1c}
+/* events */
+.ev{border:1px solid var(--hair);padding:16px 18px 6px;margin:0 0 14px;background:#fff}
+.ev-top{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.ev-top input{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:400;padding:2px 0}
+.x{all:unset;cursor:pointer;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--soft);padding:10px 0 10px 8px;white-space:nowrap}
+.x:hover{color:#a3392b}
+.crew{display:grid;grid-template-columns:repeat(5,auto);justify-content:start;gap:12px 22px;margin:2px 0 14px;align-items:end}
+.st{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.ev .two{grid-template-columns:1fr 1fr}
+@media(max-width:640px){.crew{grid-template-columns:1fr 1fr;gap:12px 14px}.st div{width:max-content}.ev{padding:14px 14px 4px}}
+.st div{display:flex;align-items:center;border:1px solid var(--hair)}
+.st button{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;font-size:18px;color:var(--ink)}
+.st button:hover{background:var(--wash)}
+.st button:focus-visible{outline:1px solid var(--gold)}
+.st b{min-width:22px;text-align:center;font-weight:500;color:var(--ink)}
+.tog{position:relative}
+.tog input{position:absolute;opacity:0;pointer-events:none}
+.tog span{display:inline-block;padding:10px 18px;border:1px solid var(--hair);font-size:13.5px;cursor:pointer;transition:background .35s,color .35s}
+.tog input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tog input:focus-visible+span{outline:1px solid var(--gold);outline-offset:3px}
+/* price */
+.price{text-align:center;padding:8px 0 6px}
+.price .big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clamp(46px,9vw,64px);line-height:1;white-space:nowrap}
+.price .sub{font-size:13.5px;color:var(--soft);margin-top:8px}
+.tot{max-width:300px;margin:22px auto 6px;text-align:center}
+.tot span{text-align:center}
+.tot input{text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px}
+details{border-top:1px solid var(--hair);padding:12px 0}
+details:last-of-type{border-bottom:1px solid var(--hair)}
+summary{cursor:pointer;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink);list-style:none;padding:6px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--gold);letter-spacing:0;font-size:16px;line-height:1}
+details[open] summary::after{content:"–"}
+.recv{margin:0 0 6px;padding:0;list-style:none;font-size:15px}
+.recv li{padding:9px 0;border-bottom:1px solid var(--hair)}
+.recv li small{color:var(--soft);font-size:13px}
+.bd{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 4px}
+.bd td{padding:8px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.bd td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
+.bd tr.sum td{border-bottom:0;font-weight:500;padding-top:12px}
+.keep{font-size:14px;margin:10px 0 4px;color:var(--soft)}
+.keep b{color:var(--ink);font-weight:500}
+.rates{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:10px}
+@media(max-width:560px){.rates{grid-template-columns:1fr}}
+.rates h3{grid-column:1/-1;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:400;margin:16px 0 12px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
+@media(max-width:560px){.meta{grid-template-columns:1fr 1fr}}
+/* outputs */
+.out{margin-top:34px;padding-top:34px;border-top:1px solid var(--hair)}
+#qtext{border:1px solid var(--hair);padding:16px 18px;min-height:420px;font-size:14.5px;line-height:1.55;white-space:pre-wrap}
+#qtext:focus{border-color:var(--ink)}
+.pv{position:relative;background:var(--wash);padding:16px;margin:0 -6px}
+#pv{display:block;width:100%;overflow:hidden}
+.foot{text-align:center;color:var(--soft);font-size:12.5px;margin-top:56px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="brand">EVERMOON</p>
+    <p class="tag">Quote studio · private</p>
+  </header>
+
+  <section id="s1" class="in">
+    <p class="eyebrow">Step one</p>
+    <h1 class="t">Paste the request</h1>
+    <p class="lede">Copy the client's WhatsApp message from the enquiry form and paste it here. Everything is read for you.</p>
+    <textarea id="raw" placeholder="Paste the client's message here…" aria-label="Client's WhatsApp message"></textarea>
+    <button class="btn" type="button" id="read">Read request</button>
+    <p class="msg" id="perr" role="alert"></p>
+    <p style="text-align:center;margin:6px 0 0"><button class="link" type="button" id="sample">Try a sample request</button></p>
+  </section>
+
+  <section id="s2" hidden>
+    <div class="sec">
+      <h2>The couple</h2>
+      <div id="info"></div>
+      <div class="two">
+        <label class="f"><span>Prepared for</span><input type="text" data-s="client" id="f-client"></label>
+        <label class="f"><span>Greeting name (Dear …)</span><input type="text" data-s="greet" id="f-greet"></label>
+        <label class="f"><span>Client's WhatsApp</span><input type="tel" data-s="phone" id="f-phone"></label>
+        <label class="f"><span>Venue</span><input type="text" data-s="venue" id="f-venue"></label>
+      </div>
+      <label class="f"><span>Dates, as shown on the quote</span><input type="text" data-s="dates" id="f-dates"></label>
+      <p class="lbl">Coverage for</p>
+      <div class="chips" id="sides"></div>
+      <p class="lbl">Collection</p>
+      <div class="chips" id="cols"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Events &amp; team</h2>
+      <div id="evs"></div>
+      <button class="btn ghost" type="button" id="addEv" style="margin-top:4px">Add an event</button>
+    </div>
+
+    <div class="sec">
+      <h2>Deliverables</h2>
+      <label class="f"><span>Edited photos (set from the number of events; change it if you like)</span><input type="text" data-s="photos" id="f-photos"></label>
+      <div class="chips"><label class="tog"><input type="checkbox" id="compReel"><span>Add 1 complimentary reel</span></label></div>
+      <p class="lbl">The quote will list</p>
+      <ul class="recv" id="recv"></ul>
+    </div>
+
+    <div class="sec">
+      <h2>Price</h2>
+      <div class="price"><div class="big" id="sugg">₹0</div><div class="sub" id="suggSub">Suggested from your rates</div></div>
+      <label class="f tot"><span>Final total on the quote</span><input type="text" inputmode="numeric" id="total"></label>
+      <p style="text-align:center;margin:0 0 22px"><button class="link" type="button" id="useSugg" hidden>Use the suggested price</button></p>
+      <div class="chips" style="justify-content:center"><label class="tog"><input type="checkbox" id="perEv"><span>Show a price for each event</span></label></div>
+      <details><summary>How it was worked out · only you see this</summary><div id="bd"></div></details>
+      <details><summary>Your rates</summary><div class="rates" id="rates"></div><p style="margin:14px 0 4px"><button class="link" type="button" id="resetRates">Reset to the original rates</button></p></details>
+    </div>
+
+    <div class="sec">
+      <h2>Quotation</h2>
+      <div class="meta">
+        <label class="f"><span>Number</span><input type="text" data-s="no" id="f-no"></label>
+        <label class="f"><span>Date</span><input type="text" data-s="date" id="f-date"></label>
+        <label class="f"><span>Valid until</span><input type="text" data-s="valid" id="f-valid"></label>
+      </div>
+      <div class="duo">
+        <button class="btn" type="button" id="goText">Quote as text</button>
+        <button class="btn" type="button" id="goPdf">Quote as PDF</button>
+      </div>
+      <p style="text-align:center;margin:22px 0 0"><button class="link" type="button" id="again">Start a new quote</button></p>
+    </div>
+
+    <section class="out" id="oText" hidden>
+      <p class="eyebrow">Text quote</p>
+      <p class="lede" style="margin-bottom:22px">Edit anything below, then copy it or open the client's WhatsApp with it typed.</p>
+      <textarea id="qtext" aria-label="Text quotation"></textarea>
+      <div class="duo" style="margin-top:14px">
+        <button class="btn" type="button" id="copy">Copy text</button>
+        <a class="btn ghost" id="waClient" href="#" target="_blank" rel="noopener" style="margin-top:0">Open client's WhatsApp</a>
+      </div>
+      <p class="msg" id="tmsg"></p>
+    </section>
+
+    <section class="out" id="oPdf" hidden>
+      <p class="eyebrow">PDF quote</p>
+      <p class="lede" style="margin-bottom:22px">Your Evermoon quotation template. Download it, then attach it in the client's WhatsApp chat.</p>
+      <div class="pv"><div id="pv"></div></div>
+      <p class="msg" id="fitmsg"></p>
+      <div class="duo">
+        <button class="btn" type="button" id="dl">Download PDF</button>
+        <a class="btn ghost" id="waClient2" href="#" target="_blank" rel="noopener" style="margin-top:0">Open client's WhatsApp</a>
+      </div>
+      <p class="msg" id="dmsg"></p>
+    </section>
+  </section>
+
+  <p class="foot">Evermoon Weddings · Thrissur, Kerala</p>
+</div>
+
+<script>
+{
+/* ---------- the locked Evermoon quotation template (from the project) ---------- */
+const TPL_CSS = "\n* { box-sizing: border-box; margin: 0; padding: 0; }\n.evq {\n  --cream: #F7F2EB; --paper: #FBF8F4; --gold: #B08D57; --gold-soft: #E4D3B4;\n  --brown: #4E3626; --ink: #2E2621; --muted: #7C6E63; --line: #E2D6C4;\n}\n.evq { background: var(--paper); }\n.evq { font-family: 'Montserrat', sans-serif; color: var(--ink); font-size: 8.6pt; line-height: 1.45;\n  -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; background: var(--paper); page-break-after: always; }\n.page:last-child { page-break-after: auto; }\n.serif { font-family: 'Cardo', serif; }\n.brand { font-family: 'Cardo', serif; letter-spacing: .42em; font-size: 22pt; color: var(--ink); text-indent: .42em; }\n.brand-sub { font-family: 'Cardo', serif; letter-spacing: .5em; font-size: 7.5pt; color: var(--muted); text-indent: .5em; text-transform: uppercase; }\n.eyebrow { font-size: 6.6pt; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); font-weight: 600; }\n.h2 { font-family: 'Cardo', serif; font-size: 19pt; color: var(--brown); font-weight: 400; }\n.h3 { font-family: 'Cardo', serif; font-size: 12.5pt; color: var(--brown); letter-spacing: .14em; text-transform: uppercase; }\n.rule { height: 1px; background: var(--line); }\n.orn { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--gold); font-size: 7pt; }\n.orn::before, .orn::after { content: \"\"; width: 34px; height: 1px; background: var(--gold); opacity: .7; }\n.price { font-family: 'Cardo', serif; color: var(--brown); }\n.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 13mm; background: #CFC4B8; color: #fff;\n  display: flex; align-items: center; justify-content: space-between; padding: 0 14mm; font-size: 6.8pt; letter-spacing: .22em; text-transform: uppercase; }\n\n.head { display:grid; grid-template-columns: 1fr 64mm; gap: 9mm; padding: 11mm 14mm 0; }\n.head .doc { margin-top: 7mm; }\n.head .t { font-family:'Cardo',serif; font-size: 26pt; color: var(--brown); line-height: 1; }\n.head .m { font-size: 7pt; color: var(--muted); margin-top: 2mm; line-height: 1.7; }\n.head .m b { color: var(--ink); font-weight:600; }\n.head .for { margin-top: 6mm; }\n.head .names { font-family:'Cardo',serif; font-size: 20pt; color: var(--brown); line-height:1.15; margin-top: 1mm; }\n.facts { margin-top: 4mm; border-top: 1px solid var(--line); }\n.facts > div { display:grid; grid-template-columns: 27mm 1fr; padding: 1.5mm 0; border-bottom: 1px solid var(--line); font-size: 8pt; }\n.facts .k { font-size: 6pt; letter-spacing:.22em; text-transform:uppercase; color: var(--gold); font-weight:600; padding-top: .5mm; }\n.frame { position:relative; height: 84mm; }\n.frame::before { content:\"\"; position:absolute; inset: 3.5mm -3.5mm -3.5mm 3.5mm; border: 1px solid var(--gold); }\n.frame .img { position:absolute; inset:0; background: {{img_p2}} center 30%/cover; }\n.greet { padding: 7mm 14mm 0; font-family:'Cardo',serif; font-style: italic; font-size: 10.2pt; color: var(--brown); }\n.sec { padding: 4mm 14mm 0; }\n.sec > .eyebrow { display:block; margin-bottom: 1.6mm; }\ntable { width:100%; border-collapse: collapse; }\nth { text-align:left; font-size: 6pt; letter-spacing:.2em; text-transform:uppercase; color: var(--muted); font-weight:600; padding: 0 0 1.4mm; border-bottom: 1px solid var(--gold-soft); }\ntd { padding: 1.35mm 0; border-bottom: 1px solid var(--line); font-size: 8pt; vertical-align: top; }\ntd.d { font-weight:600; color: var(--brown); white-space:nowrap; width: 27mm; }\ntd small { display:block; color: var(--muted); font-size: 6.7pt; }\n.cols { display:grid; grid-template-columns: 1.15fr .85fr; gap: 8mm; padding: 4mm 14mm 0; }\n.cols ul { list-style:none; columns: 2; column-gap: 5mm; }\n.cols li { padding: .55mm 0 .55mm 3.4mm; position:relative; font-size: 7.6pt; break-inside: avoid; }\n.cols li::before { content:\"\"; position:absolute; left:0; top: 2.2mm; width: 1.3mm; height: 1.3mm; border:1px solid var(--gold); transform: rotate(45deg); }\n.cols .comp li::before { background: var(--gold); }\n.inv td.r { text-align:right; font-family:'Cardo',serif; font-size: 10.5pt; color: var(--brown); white-space:nowrap; }\n.inv td.minus { color: #8A6A3E; }\n.inv tr.total td { border-bottom: none; border-top: 1.5px solid var(--gold); padding-top: 2.4mm; }\n.inv tr.total td:first-child { font-size: 7pt; letter-spacing:.22em; text-transform:uppercase; font-weight:600; color: var(--brown); }\n.inv tr.total td.r { font-size: 18pt; }\n.upsell { margin: 3.5mm 14mm 0; border: 1px dashed var(--gold); padding: 2.4mm 4mm; display:flex; justify-content:space-between; align-items:center; font-size: 7.6pt; }\n.upsell > b { white-space:nowrap; margin-left: 4mm; font-family:'Cardo',serif; font-size: 11pt; color: var(--brown); font-weight:400; }\n.upsell i { font-family:'Cardo',serif; font-style:normal; font-size: 10pt; color: var(--brown); }\n.confirm { margin: 3.5mm 14mm 0; background: var(--cream); padding: 3mm 4.5mm; display:flex; justify-content:space-between; align-items:center; }\n.confirm p { font-size: 7.6pt; }\n.confirm p b { color: var(--brown); }\n.confirm .eyebrow { display:block; margin-bottom: .8mm; }\n.confirm .cta { font-family:'Cardo',serif; font-style: italic; font-size: 10pt; color: var(--brown); text-align:right; }\n/* page 2 */\n.p2 { display:grid; grid-template-columns: 72mm 1fr; height: 284mm; }\n.p2 .side { background: {{img_hero2}} 62% center/cover; position:relative; }\n.p2 .side .cap { position:absolute; left: 7mm; right: 7mm; bottom: 22mm; background: rgba(251,248,244,.93); padding: 4mm 4.5mm; }\n.p2 .side .cap .serif { font-style: italic; font-size: 10.5pt; color: var(--brown); line-height: 1.45; }\n.p2 .main { padding: 13mm 13mm 0 10mm; }\n.p2 .h2 { font-size: 20pt; margin: 1.5mm 0 1mm; }\n.p2 .sub { font-family:'Cardo',serif; font-style:italic; color: var(--muted); font-size: 10pt; }\n.tl { margin-top: 6mm; position:relative; }\n.tl::before { content:\"\"; position:absolute; left: 2.2mm; top: 2mm; bottom: 2mm; width:1px; background: var(--gold-soft); }\n.tl .s { display:grid; grid-template-columns: 9mm 1fr; padding-bottom: 3.2mm; }\n.tl .dot { width: 4.6mm; height: 4.6mm; border:1px solid var(--gold); background: var(--paper); transform: rotate(45deg) scale(.7); margin-top: .6mm; }\n.tl .w { font-size: 6pt; letter-spacing:.22em; text-transform:uppercase; color: var(--gold); font-weight:600; }\n.tl .x { font-family:'Cardo',serif; font-size: 11pt; color: var(--brown); line-height: 1.25; }\n.tl .y { font-size: 7.3pt; color: var(--muted); }\n.tips { margin-top: 3mm; background: var(--cream); padding: 4mm 4.5mm; }\n.tips .eyebrow { display:block; margin-bottom: 1.6mm; }\n.tips li { list-style:none; font-size: 7.4pt; padding: .7mm 0 .7mm 3.6mm; position:relative; }\n.tips li::before { content:\"\"; position:absolute; left:0; top: 2.3mm; width: 1.3mm; height: 1.3mm; border:1px solid var(--gold); transform: rotate(45deg); }\n.terms2 { margin-top: 4mm; font-size: 6.8pt; color: var(--muted); }\n.terms2 .eyebrow { display:block; margin-bottom: 1.2mm; }\n.terms2 p { padding: .45mm 0 .45mm 3mm; position:relative; }\n.terms2 p::before { content:\"\u00b7\"; position:absolute; left:0; color: var(--gold); font-weight:700; }\n.sign2 { margin-top: 5mm; display:flex; justify-content:space-between; align-items:flex-end; }\n.sign2 .serif { font-style:italic; font-size: 12pt; color: var(--brown); }\n.p2b { display:grid; grid-template-columns: 1fr 64mm; gap: 9mm; padding: 11mm 14mm 0; }\n.p2b .h2 { font-size: 22pt; margin: 1.5mm 0 1mm; }\n.p2b .sub { font-family:'Cardo',serif; font-style:italic; color: var(--muted); font-size: 10pt; }\n.frame2 { position:relative; height: 60mm; margin-top: 2mm; }\n.frame2::before { content:\"\"; position:absolute; inset: 3.5mm -3.5mm -3.5mm 3.5mm; border: 1px solid var(--gold); }\n.frame2 .img { position:absolute; inset:0; background: {{img_hero2}} 60% 20%/cover; }\n.quote2 { font-family:'Cardo',serif; font-style:italic; font-size: 11pt; color: var(--brown); line-height:1.5; margin: 9mm 1mm 6mm; text-align:center; }\n.p2b .tips { margin-top: 0; }\n.p2b .tips li { font-size: 7.6pt; padding: 1.1mm 0 1.1mm 3.6mm; }\n.p2b .tl .s { padding-bottom: 6.2mm; }\n.p2b .terms2 { margin-top: 8mm; }\n.frame3 { height: 66mm; margin-top: 7mm; background: {{img_p1}} center 30%/cover; }\n.p2b .sign2 { margin-top: 9mm; }\n.head{padding-top:7mm!important}.head .doc{margin-top:3mm!important}.head .for{margin-top:3mm!important}.frame{height:72mm!important}.greet{padding-top:4mm!important}.sec{padding-top:2.5mm!important}.cols{padding-top:2.5mm!important}.confirm{margin-top:3mm!important}td{padding:1mm 0!important}";
+const TPL_BODY = "<section class=\"page\">\n  <div class=\"head\">\n    <div>\n      <div class=\"brand\" style=\"font-size:16pt\">EVERMOON</div><div class=\"brand-sub\" style=\"margin-top:1.3mm;text-indent:0\">Weddings \u00b7 Films &amp; Stories</div>\n      <div class=\"doc\"><div class=\"t\">Quotation</div>\n        <div class=\"m\">No. <b>{{no}}</b> &nbsp;\u00b7&nbsp; Date <b>{{date}}</b> &nbsp;\u00b7&nbsp; Valid until <b>{{valid}}</b></div></div>\n      <div class=\"for\"><span class=\"eyebrow\">Prepared for</span><div class=\"names\">{{client}}</div></div>\n      <div class=\"facts\">\n        <div><span class=\"k\">Celebration</span><span>{{celebration}}</span></div>\n        <div><span class=\"k\">Dates</span><span>{{dates}}</span></div>\n        <div><span class=\"k\">Venue</span><span>{{venue}}</span></div>\n        <div><span class=\"k\">Coverage for</span><span>{{side}}</span></div>\n      </div>\n    </div>\n    <div class=\"frame\"><div class=\"img\"></div></div>\n  </div>\n\n  <div class=\"greet\">Dear {{first_name}}, thank you for thinking of us for your {{occasion}}. Here is what we would love to create for you.</div>\n\n  <div class=\"sec\"><span class=\"eyebrow\">Your coverage</span>\n    <table>\n      <tr><th>Date</th><th>Event</th><th>Our team</th></tr>\n      {{coverage_rows}}\n    </table>\n  </div>\n\n  <div class=\"cols\">\n    <div><span class=\"eyebrow\" style=\"display:block;margin-bottom:1.6mm\">What you receive</span>\n      <ul>{{receive_items}}</ul></div>\n    <div class=\"comp\"><span class=\"eyebrow\" style=\"display:block;margin-bottom:1.6mm\">Complimentary</span>\n      <ul style=\"columns:1\">{{comp_items}}</ul></div>\n  </div>\n\n  <div class=\"sec inv\"><span class=\"eyebrow\">Investment</span>\n    <table>\n      {{invest_rows}}\n      <tr class=\"total\"><td>Total</td><td class=\"r\">{{total}}</td></tr>\n    </table>\n  </div>\n\n  <div class=\"upsell\"><span>{{addons}}</span><b style=\"font-size:7pt;font-family:Montserrat;color:#7C6E63\">optional</b></div>\n\n  <div class=\"confirm\">\n    <div><span class=\"eyebrow\">To lock your dates</span><p><b>\u20b95,000 advance</b> via UPI confirms your booking \u00b7 balance in three payments, see page 2.</p></div>\n    <div class=\"cta\">We'd be honoured<br>to tell your story.</div>\n  </div>\n  <div class=\"foot\"><span>+91 95622 59950</span><span>@evermoonweddings</span><span>Page 1 / 2</span></div>\n</section>\n\n<section class=\"page\">\n  <div class=\"p2b\">\n    <div class=\"lc\">\n      <div class=\"brand\" style=\"font-size:12pt\">EVERMOON</div>\n      <span class=\"eyebrow\" style=\"display:block;margin-top:9mm\">What happens next</span>\n      <div class=\"h2\">Your Evermoon journey</div>\n      <div class=\"sub\">From today until your film arrives \u2014 here is how we walk with you.</div>\n      <div class=\"tl\">\n        <div class=\"s\"><div class=\"dot\"></div><div><div class=\"w\">Today</div><div class=\"x\">You review this quotation</div><div class=\"y\">Ask us anything \u2014 we're happy to adjust coverage to fit your day.</div></div></div>\n        <div class=\"s\"><div class=\"dot\"></div><div><div class=\"w\">On confirmation</div><div class=\"x\">Your dates are locked</div><div class=\"y\">\u20b95,000 advance via UPI. You receive your invoice and booking confirmation.</div></div></div>\n        <div class=\"s\"><div class=\"dot\"></div><div><div class=\"w\">Before the wedding</div><div class=\"x\">Save the date shoot</div><div class=\"y\">A relaxed couple session \u2014 and your first photos together as a couple to share.</div></div></div>\n        <div class=\"s\"><div class=\"dot\"></div><div><div class=\"w\">One week before</div><div class=\"x\">Planning call</div><div class=\"y\">We go through timings, venues, rituals and the family photos that matter most.</div></div></div>\n        <div class=\"s\"><div class=\"dot\"></div><div><div class=\"w\">Your wedding day</div><div class=\"x\">We capture everything</div><div class=\"y\">Quietly, beautifully \u2014 and you get an edited preview the same day.</div></div></div>\n        <div class=\"s\"><div class=\"dot\"></div><div><div class=\"w\">48 hours after selection</div><div class=\"x\">Your edited photos arrive</div><div class=\"y\">Delivered to your online gallery and Google Drive.</div></div></div>\n        <div class=\"s\" style=\"padding-bottom:0\"><div class=\"dot\"></div><div><div class=\"w\">In the weeks after</div><div class=\"x\">Reels &amp; highlight film</div><div class=\"y\">Reels within 3 weeks, your highlight film within 5 weeks.</div></div></div>\n      </div>\n      \n      <div class=\"terms2\"><span class=\"eyebrow\">Good to know</span>\n        <p>Travel charged at \u20b915 per km beyond 10 km; accommodation for outstation events, if required.</p>\n        <p>Coverage follows the agreed schedule. Final delivery via Google Drive and online gallery.</p>\n        <p>Payment: \u20b95,000 advance, then 40% of the balance before the event, 90% of what remains on the event day, and the last 10% on final delivery.</p>\n        <p>The advance is non-refundable once confirmed. Dates are held only after the advance is received.</p>\n      </div>\n      \n      <div class=\"sign2\"><div><div class=\"serif\">With love, Adnan</div><div class=\"brand-sub\" style=\"margin-top:1.3mm;text-indent:0\">Founder &amp; Photographer</div></div>\n        <div style=\"text-align:right;font-size:7pt;color:var(--muted);line-height:1.7\">+91 95622 59950<br>@evermoonweddings</div></div>\n\n    </div>\n    <div class=\"rc\">\n      <div class=\"frame2\"><div class=\"img\"></div></div>\n      <div class=\"quote2\">\u201cThe best moments are the ones nobody planned \u2014 we'll be there for every one of them.\u201d</div>\n      <div class=\"tips\"><span class=\"eyebrow\">A little help for the big day</span>\n        <ul>\n          <li>Share a list of family members you want photographed together.</li>\n          <li>Get ready near a window \u2014 soft daylight makes the most beautiful portraits.</li>\n          <li>Keep 20 minutes free for couple portraits; golden hour is magic.</li>\n          <li>Have jewellery, invitations and details ready for close-up shots.</li>\n        </ul></div>\n      \n      <div class=\"frame3\"></div>\n    </div>\n  </div>\n  <div class=\"foot\"><span>Capturing moments</span><span>Creating memories</span><span>Page 2 / 2</span></div>\n</section>";
+const SAMPLE = "Hello Evermoon Weddings \ud83c\udf19\nI\u2019d like a quotation for our celebration.\n\n*EVERMOON ENQUIRY*\nCollection: Full Camera\nTeam included: 1 photographer + 1 cinematic videographer\nExtra photographers: 1 extra\nExtra cinematic videographers: No, one is enough\nBride & groom: Ayisha & Rahman\nName: Ayisha\nWhatsApp: 98470 12345\nCovering: Both sides\nEvents: Wedding Eve, Wedding / Nikkah, Reception\nDate(s): 19 & 20 December 2026\nVenue & city: Kannur\niPhone reels videographer: 1\nDrone: Yes please\nAlbum: Book album\nHeard about us: Instagram\nNotes: Reception is at the same hall in the evening.";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => "₹" + Math.round(n || 0).toLocaleString("en-IN");
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const COLS = {
+  photo:  { name:"Camera Photos",             ph:1, cin:0, iph:0 },
+  iphone: { name:"Camera Photos + iPhone Video", ph:1, cin:0, iph:1 },
+  full:   { name:"Full Camera",               ph:1, cin:1, iph:0 },
+  unsure: { name:"Let's Discuss",             ph:1, cin:1, iph:0 }
+};
+const SIDES = ["Bride side","Groom side","Both sides"];
+const DEF = { main:12000, small:10000, ph:15000, cin:15000, iph:7500, edit:15000, iedit:0, drone:7000, both:5000, round:5000,
+              cPh:10000, cCin:10000, cIph:5000, cEdit:10000, cDrone:0 };
+const RATE_FIELDS = [
+  ["Client prices", null],
+  ["main","Your photography, main event (wedding, reception, engagement)"],["small","Your photography, other events"],
+  ["ph","Extra photographer, per day"],["cin","Cinematic videographer, per day"],["iph","iPhone videographer, per day"],
+  ["edit","Video editing (reels and highlight), per booking"],["iedit","iPhone reels editing, per booking"],
+  ["drone","Drone, per event"],["both","Both sides, extra per event"],["round","Round the total up to the nearest"],
+  ["What you pay", null],
+  ["cPh","Extra photographer, per day"],["cCin","Cinematic videographer, per day"],["cIph","iPhone videographer, per day"],["cEdit","Editor, per booking"],["cDrone","Drone pilot, per event"]
+];
+let R = Object.assign({}, DEF, store.get("evq-rates", {}));
+const isSTD  = n => /save\s*the\s*date|\bstd\b|pre.?wedding|couple (shoot|session)/i.test(n);
+const isMain = n => /(wedding|nikkah|nikah|reception|engagement|marriage|kalyanam)/i.test(n) && !/eve|save/i.test(n);
+
+const S = { client:"", greet:"", phone:"", venue:"", dates:"", side:"", col:"full", x:{xph:0,xvc:0,xvi:0,vi:0},
+            events:[], info:[], flags:[], total:0, manual:false, perEv:false, no:"", date:"", valid:"" };
+
+/* ---------- dates ---------- */
+function fmtShort(d){ return DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()].slice(0,3); }
+function parseDates(text){
+  const t = String(text || "").replace(/(\d)(st|nd|rd|th)\b/gi, "$1");
+  let items = [];
+  const num = [...t.matchAll(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/g)];
+  if (num.length){
+    num.forEach(m => { let y = +m[3]; if (y < 100) y += 2000; items.push({ d:+m[1], m:+m[2]-1, y }); });
+  } else {
+    const toks = t.toLowerCase().match(/[a-z]+|\d+/g) || [];
+    let pend = [], lastM = -1;
+    const flush = mi => { pend.forEach(d => items.push({ d, m:mi, y:null })); pend = []; };
+    toks.forEach(tok => {
+      if (/^\d+$/.test(tok)){
+        const n = +tok;
+        if (n >= 1900 && n < 2100){ if (pend.length && lastM >= 0) flush(lastM); items.forEach(it => { if (it.y == null) it.y = n; }); }
+        else if (n >= 1 && n <= 31) pend.push(n);
+      } else {
+        const mi = MON.findIndex(M => M.toLowerCase().startsWith(tok.slice(0,3)) && M.toLowerCase().startsWith(tok.length > 3 ? tok.slice(0, Math.min(tok.length, M.length)) : tok));
+        if (mi >= 0 && tok.length >= 3){ if (pend.length) flush(mi); lastM = mi; }
+      }
+    });
+    if (pend.length && lastM >= 0) flush(lastM);
+  }
+  const now = new Date(); now.setHours(0,0,0,0);
+  return items.map(it => {
+    let y = it.y;
+    if (y == null){ y = now.getFullYear(); if (new Date(y, it.m, it.d) < now) y++; }
+    const d = new Date(y, it.m, it.d);
+    return isNaN(d) || d.getMonth() !== it.m ? null : d;
+  }).filter(Boolean);
+}
+function fmtLong(list){
+  if (!list.length) return "";
+  const groups = [];
+  list.forEach(d => { const g = groups[groups.length-1]; if (g && g.m === d.getMonth() && g.y === d.getFullYear()) g.ds.push(d); else groups.push({ m:d.getMonth(), y:d.getFullYear(), ds:[d] }); });
+  const join = a => a.length < 2 ? a.join("") : a.slice(0,-1).join(", ") + " & " + a[a.length-1];
+  return groups.map(g => join(g.ds.map(d => DOW[d.getDay()] + " " + d.getDate())) + " " + MON[g.m] + " " + g.y).join("; ");
+}
+
+/* ---------- reading the WhatsApp request ---------- */
+const EVNAME = { "save the date":"Save the date", "engagement":"Engagement", "dholki / mehendi":"Dholki / mehendi", "arikuth":"Arikuth",
+                 "wedding eve":"Wedding eve", "wedding / nikkah":"Wedding", "reception":"Reception" };
+const cnt = v => { const m = String(v || "").match(/\d+/); return m ? +m[0] : 0; };
+function read(raw){
+  const map = {};
+  raw.split(/\r?\n/).forEach(line => {
+    let l = line.replace(/^\s*\[[^\]]{4,30}\]\s*[^:]{1,40}:\s*/, "").replace(/[*_~]/g, "").replace(/^\s*[-•·]\s*/, "").trim();
+    const m = l.match(/^([A-Za-z&()\/' ]{2,40}):\s*(.+)$/);
+    if (m) map[m[1].trim().toLowerCase()] = m[2].trim();
+  });
+  const g = (...keys) => { for (const k of keys) if (map[k]) return map[k]; return ""; };
+  const colTxt = g("collection"), evTxt = g("events"), client = g("bride & groom","couple","names");
+  if (!colTxt && !evTxt && !client) return false;
+
+  S.col = /discuss|not sure/i.test(colTxt) ? "unsure" : /iphone/i.test(colTxt) ? "iphone" : /full/i.test(colTxt) ? "full" : /photo/i.test(colTxt) ? "photo" : "full";
+  S.x = { xph:cnt(g("extra photographers")), xvc:cnt(g("extra cinematic videographers")), xvi:cnt(g("extra iphone videographers")),
+          vi:(S.col === "photo" || S.col === "full") ? cnt(g("iphone reels videographer")) : 0 };
+  const name = g("name","your name");
+  S.client = client || name;
+  S.greet = (name || client).split(/\s*(?:&|\band\b|,|\/)\s*/i)[0].trim().split(/\s+/)[0] || "";
+  S.phone = g("whatsapp","phone","whatsapp number");
+  S.venue = g("venue & city","venue","place");
+  const sideTxt = g("covering","side","coverage for");
+  S.side = /both/i.test(sideTxt) ? "Both sides" : /groom/i.test(sideTxt) ? "Groom side" : /bride/i.test(sideTxt) ? "Bride side" : "";
+  const datesTxt = g("date(s)","dates","date");
+  const drone = /yes/i.test(g("drone"));
+  S.flags = []; S.info = [];
+  if (S.col === "unsure") S.flags.push("The client isn't sure which collection. The team is set as Full Camera; change it if you like.");
+  if (!S.side){ S.side = "Bride side"; S.flags.push("No side was chosen, so bride side is set."); }
+
+  const names = (evTxt ? evTxt.split(/\s*,\s*/) : ["Wedding"]).filter(Boolean).map(n => EVNAME[n.toLowerCase()] || n);
+  S.events = names.map(n => Object.assign({ name:n, date:"", note:"", drone:false }, crewFor(n)));
+  /* dates */
+  const ds = parseDates(datesTxt);
+  const real = S.events.filter(e => !isSTD(e.name));
+  if (ds.length){
+    real.forEach((e, i) => { e.date = fmtShort(ds[Math.min(i, ds.length - 1)]); });
+    if (ds.length !== real.length && real.length > 1) S.flags.push("Event dates were matched in order from “" + datesTxt + "”. Check each one.");
+    S.dates = fmtLong(ds);
+  } else {
+    S.dates = datesTxt;
+    if (datesTxt) S.flags.push("Couldn't read the dates “" + datesTxt + "”. Add them to each event.");
+  }
+  S.events.forEach(e => { if (isSTD(e.name)){ e.date = "To be confirmed"; e.note = "Couple session"; } else e.note = noteFor(); });
+  if (drone){ const i = droneIndex(); if (i >= 0) S.events[i].drone = true; }
+  resetReels();
+
+  [["Album", g("album")], ["Notes", g("notes")], ["Matters most", g("matters most")], ["Guests", g("guests")],
+   ["In their words", g("in their words")], ["Heard about us", g("heard about us")]].forEach(r => { if (r[1]) S.info.push(r); });
+  return true;
+}
+const isFilmed = e => e.cin > 0 || e.iph > 0;
+function primaryFilmed(){
+  const f = S.events.filter(isFilmed);
+  return f.find(e => /wedding|nikkah|nikah|marriage/i.test(e.name) && !/eve/i.test(e.name)) || f.find(e => isMain(e.name)) || f[0] || null;
+}
+function reelDefault(e){
+  if (!isFilmed(e)) return 0;
+  let n = isSTD(e.name) ? 1 : (e === primaryFilmed() ? 2 : 1);
+  if (e.cin > 0 && e.iph > 0 && e === primaryFilmed()) n += 1;
+  return n;
+}
+function resetReels(){ S.events.forEach(e => { e.reels = reelDefault(e); }); }
+function reelSplit(e){ /* [cinematic, iPhone] reels for one event */
+  if (!e.reels) return [0, 0];
+  if (e.cin > 0 && e.iph > 0) return e.reels >= 3 ? [e.reels - 1, 1] : [e.reels, 0];
+  return e.cin > 0 ? [e.reels, 0] : [0, e.reels];
+}
+function reelWords(c, i){
+  const p = [];
+  if (c) p.push(c + " cinematic " + (c === 1 ? "reel" : "reels"));
+  if (i) p.push(i + " iPhone " + (i === 1 ? "reel" : "reels"));
+  return p.join(" + ");
+}
+function reelText(e){ const [c, i] = reelSplit(e); return reelWords(c, i); }
+function photoRange(){
+  const n = S.events.filter(e => !isSTD(e.name) && e.ph > 0).length || S.events.length;
+  const L = ["50–100", "70–150", "150–200", "200+"];
+  return L[Math.min(3, Math.max(0, n - 1) + (S.side === "Both sides" ? 1 : 0))];
+}
+function noteFor(){ return [S.venue, S.side ? S.side.toLowerCase() : ""].filter(Boolean).join(" · "); }
+function crewFor(n){
+  const c = COLS[S.col], x = S.x;
+  if (isSTD(n)) return { ph:1, cin:c.cin ? 1 : 0, iph:c.iph ? 1 : 0 };
+  return { ph:c.ph + x.xph, cin:c.cin ? c.cin + x.xvc : 0, iph:c.iph ? c.iph + x.xvi : x.vi };
+}
+function droneIndex(){
+  const ev = S.events;
+  let i = ev.findIndex(e => /wedding|nikkah|nikah|marriage/i.test(e.name) && !/eve/i.test(e.name));
+  if (i < 0) i = ev.findIndex(e => /reception/i.test(e.name));
+  if (i < 0) i = ev.findIndex(e => !isSTD(e.name));
+  return i;
+}
+
+/* ---------- pricing ---------- */
+function days(){
+  const g = {};
+  S.events.forEach((e, i) => { const k = (e.date || "").trim().toLowerCase(); const key = k && k !== "to be confirmed" ? k : "#" + i; (g[key] = g[key] || []).push(e); });
+  return Object.values(g);
+}
+function price(){
+  const ev = S.events; let xph = 0, cin = 0, iph = 0;
+  days().forEach(gr => { xph += Math.max(0, ...gr.map(e => e.ph - 1)); cin += Math.max(0, ...gr.map(e => e.cin)); iph += Math.max(0, ...gr.map(e => e.iph)); });
+  const nMain = ev.filter(e => e.ph > 0 && isMain(e.name)).length, nSmall = ev.filter(e => e.ph > 0 && !isMain(e.name)).length;
+  const anyCin = ev.some(e => e.cin > 0), anyIph = ev.some(e => e.iph > 0), nDr = ev.filter(e => e.drone).length;
+  const nBoth = S.side === "Both sides" ? ev.filter(e => !isSTD(e.name)).length : 0;
+  const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const L = [];
+  const add = (label, amt) => { if (amt) L.push([label, amt]); };
+  add("Your photography · " + pl(nMain, "main event"), nMain * R.main);
+  add("Your photography · " + pl(nSmall, "other event"), nSmall * R.small);
+  add("Extra photographer · " + pl(xph, "day"), xph * R.ph);
+  add("Cinematic videographer · " + pl(cin, "day"), cin * R.cin);
+  add("iPhone videographer · " + pl(iph, "day"), iph * R.iph);
+  add("Video editing", anyCin ? R.edit : (anyIph ? R.iedit : 0));
+  add("Drone · " + pl(nDr, "event"), nDr * R.drone);
+  add("Both sides · " + pl(nBoth, "event"), nBoth * R.both);
+  const raw = L.reduce((a, r) => a + r[1], 0);
+  const sugg = raw ? Math.ceil(raw / (R.round || 1)) * (R.round || 1) : 0;
+  const cost = xph * R.cPh + cin * R.cCin + iph * R.cIph + (anyCin ? R.cEdit : 0) + nDr * R.cDrone;
+  return { L, raw, sugg, cost };
+}
+function perEventAmounts(total){
+  const ev = S.events, w = ev.map(e => (e.ph > 0 ? (isMain(e.name) ? R.main : R.small) : 0) + (e.drone ? R.drone : 0) + (S.side === "Both sides" && !isSTD(e.name) ? R.both : 0)
+    + Math.max(0, e.ph - 1) * R.ph + e.cin * R.cin + e.iph * R.iph);
+  const vid = ev.filter(e => e.cin > 0), editing = vid.length ? R.edit : 0;
+  vid.forEach(e => { w[ev.indexOf(e)] += editing / vid.length; });
+  const W = w.reduce((a, b) => a + b, 0) || 1;
+  const out = w.map(x => Math.round(total * x / W / 500) * 500);
+  if (out.length) out[out.length - 1] = total - out.slice(0, -1).reduce((a, b) => a + b, 0);
+  return out;
+}
+function payments(total){
+  const adv = Math.min(5000, total), bal = total - adv;
+  const s1 = Math.round(bal * 0.4 / 100) * 100, rem = bal - s1, s2 = Math.round(rem * 0.9 / 100) * 100;
+  return [adv, s1, s2, rem - s2];
+}
+
+/* ---------- quote content ---------- */
+function teamText(e){
+  const p = [];
+  if (e.ph) p.push(e.ph === 1 ? "photographer" : e.ph + " photographers");
+  if (e.cin) p.push(e.cin === 1 ? "cinematic videographer" : e.cin + " cinematic videographers");
+  if (e.iph) p.push(e.iph === 1 ? "iPhone videographer" : e.iph + " iPhone videographers");
+  if (e.drone) p.push("drone");
+  const t = p.join(", ");
+  return t ? t[0].toUpperCase() + t.slice(1) : "To be confirmed";
+}
+const joinAnd = n => n.length < 2 ? (n[0] || "") : n.slice(0, -1).join(", ") + " & " + n[n.length - 1];
+function celebration(){ return joinAnd(S.events.map((e, i) => i ? e.name.toLowerCase() : e.name)); }
+function occasion(){
+  const ev = S.events.map(e => e.name);
+  if (ev.some(n => /wedding|nikkah|nikah|marriage/i.test(n) && !/eve/i.test(n))) return "wedding";
+  if (ev.some(n => /engagement/i.test(n))) return "engagement";
+  if (ev.some(n => /reception/i.test(n))) return "reception";
+  return ev.length === 1 ? ev[0].toLowerCase() : "celebration";
+}
+function receive(){
+  const ev = S.events, dr = ev.filter(e => e.drone), rl = ev.filter(e => e.reels > 0);
+  const L = [(S.photos || photoRange()) + " professionally edited photos", "All original photos"];
+  const c = rl.reduce((a, e) => a + reelSplit(e)[0], 0), i = rl.reduce((a, e) => a + reelSplit(e)[1], 0);
+  if (c || i) L.push(reelWords(c, i));
+  if (ev.some(e => e.cin > 0)) L.push("1 cinematic highlight film"); else if (ev.some(e => e.iph > 0)) L.push("1 highlight video");
+  if (ev.some(e => e.cin >= 2)) L.push("Full-length wedding film");
+  if (dr.length) L.push("Drone footage, " + dr.map(e => e.name.toLowerCase()).join(" & "));
+  return L;
+}
+const COMP0 = ["Same-day edited preview", "Premium online gallery", "Digital couple album"];
+const comp = () => (S.compReel && S.events.some(isFilmed) ? ["1 additional reel"] : []).concat(COMP0);
+function quoteData(){
+  const total = S.total, amts = S.perEv ? perEventAmounts(total) : null, anyDr = S.events.some(e => e.drone);
+  const invest = S.perEv
+    ? S.events.map((e, i) => [e.name, e.date && e.date !== "To be confirmed" ? e.date : "", inr(amts[i])])
+    : [["Complete coverage as listed above", joinAnd(S.events.map((e, i) => i ? e.name.toLowerCase() : e.name).concat(anyDr ? ["drone"] : [])), ""]];
+  invest.push(["Travel", "₹15 per km beyond 10 km · settled on the event day", "as actual"]);
+  return {
+    no:S.no, date:S.date, valid:S.valid, client:S.client, first_name:S.greet || S.client, occasion:occasion(),
+    celebration:celebration(), dates:S.dates, venue:S.venue, side:S.side, total:inr(total),
+    addons:"Add-ons · <i>Albums</i> — Magazine album from ₹6,000 &nbsp;·&nbsp; Book album from ₹10,000 &nbsp;·&nbsp; Wedding album from ₹20,000",
+    coverage:S.events.map(e => [e.date || "To be confirmed", e.name, e.note, teamText(e), reelText(e)]),
+    receive:receive(), complimentary:comp(), invest, amts
+  };
+}
+function quoteText(){
+  const d = quoteData(), total = S.total, p = payments(total), vid = S.events.some(e => e.cin || e.iph);
+  const L = [];
+  L.push("*EVERMOON WEDDINGS*", "_Quotation " + d.no + " · " + d.date + "_", "");
+  L.push("Dear " + d.first_name + ",", "Thank you for thinking of us for your " + d.occasion + ". Here is what we would love to create for you.", "");
+  L.push("*Prepared for:* " + d.client, "*Celebration:* " + d.celebration);
+  if (d.dates) L.push("*Dates:* " + d.dates);
+  if (d.venue) L.push("*Venue:* " + d.venue);
+  L.push("*Coverage for:* " + d.side, "", "*YOUR COVERAGE*");
+  S.events.forEach(e => {
+    L.push("• *" + e.name + "*" + (e.date ? " · " + e.date : ""));
+    if (e.note) L.push("   " + e.note);
+    L.push("   Team: " + teamText(e));
+    if (e.reels) L.push("   Reels: " + reelText(e));
+  });
+  L.push("", "*WHAT YOU RECEIVE*"); d.receive.forEach(x => L.push("• " + x));
+  L.push("", "*COMPLIMENTARY*"); comp().forEach(x => L.push("• " + x));
+  L.push("", "*INVESTMENT*");
+  if (S.perEv) S.events.forEach((e, i) => L.push(e.name + ": " + inr(d.amts[i])));
+  L.push((S.perEv ? "Total: " : "Complete coverage as listed above: ") + "*" + inr(total) + "*");
+  L.push("Travel: ₹15 per km beyond 10 km, settled on the event day", "", "*PAYMENT*");
+  L.push("• " + inr(p[0]) + " advance locks your dates");
+  if (p[1]) L.push("• " + inr(p[1]) + " before the event");
+  if (p[2]) L.push("• " + inr(p[2]) + " on the event day");
+  if (p[3]) L.push("• " + inr(p[3]) + " on final delivery");
+  L.push("", "*GOOD TO KNOW*", "• Edited photos within 48 hours after you finish your selection");
+  if (vid) L.push("• Reels within 3 weeks" + (S.events.some(e => e.cin) ? ", highlight film within 5 weeks" : ""));
+  L.push("• Accommodation for outstation events, if required", "• The advance is non-refundable once confirmed");
+  L.push("", "*ALBUMS (optional)*", "Magazine from ₹6,000 · Book from ₹10,000 · Wedding from ₹20,000", "");
+  L.push("Valid until " + d.valid + ".", "We'd be honoured to tell your story.", "", "With love,", "Adnan · Evermoon Weddings", "+91 95622 59950 · @evermoonweddings");
+  return L.join("\n");
+}
+
+/* ---------- drawing the form ---------- */
+function chipRow(el, name, list, cur, labels){
+  el.innerHTML = list.map((v, i) => `<label><input type="radio" name="${name}" value="${esc(v)}"${v === cur ? " checked" : ""}><span>${esc(labels ? labels[i] : v)}</span></label>`).join("");
+}
+function drawTop(){
+  ["client","greet","phone","venue","dates","no","date","valid"].forEach(k => { $("f-" + k).value = S[k]; });
+  chipRow($("sides"), "side", SIDES, S.side);
+  chipRow($("cols"), "col", Object.keys(COLS), S.col, Object.values(COLS).map(c => c.name));
+  const parts = [];
+  if (S.flags.length) parts.push("<b>Check</b><ul>" + S.flags.map(f => `<li class="warn">${esc(f)}</li>`).join("") + "</ul>");
+  if (S.info.length) parts.push("<b>From the client</b><ul>" + S.info.map(r => `<li>${esc(r[0])}: ${esc(r[1])}</li>`).join("") + "</ul>");
+  $("info").innerHTML = parts.length ? `<div class="note">${parts.join("<div style='height:10px'></div>")}</div>` : "";
+}
+function stepper(k, label, v){ return `<div class="st"><span>${label}</span><div><button type="button" data-act="dec" data-k="${k}" aria-label="Fewer">−</button><b>${v}</b><button type="button" data-act="inc" data-k="${k}" aria-label="More">+</button></div></div>`; }
+function drawEvents(){
+  $("evs").innerHTML = S.events.map((e, i) => `<div class="ev" data-i="${i}">
+    <div class="ev-top"><input type="text" data-k="name" value="${esc(e.name)}" aria-label="Event name"><button class="x" type="button" data-act="del">Remove</button></div>
+    <div class="two"><label class="f"><span>Date</span><input type="text" data-k="date" value="${esc(e.date)}" placeholder="e.g. Sat, 19 Dec"></label>
+    <label class="f"><span>Place or note</span><input type="text" data-k="note" value="${esc(e.note)}"></label></div>
+    <div class="crew">${stepper("ph","Photographers",e.ph)}${stepper("cin","Cinematic",e.cin)}${stepper("iph","iPhone",e.iph)}${stepper("reels","Reels",e.reels)}
+    <label class="tog"><input type="checkbox" data-k="drone"${e.drone ? " checked" : ""}><span>Drone</span></label></div></div>`).join("") ||
+    `<p class="msg">No events yet. Add one below.</p>`;
+}
+function drawRates(){
+  $("rates").innerHTML = RATE_FIELDS.map(([k, l]) => l === null ? `<h3>${esc(k)}</h3>` :
+    `<label class="f"><span>${esc(l)}</span><input type="number" inputmode="numeric" min="0" step="500" data-r="${k}" value="${R[k]}"></label>`).join("");
+}
+function recalc(){
+  if (!S.photosManual) S.photos = photoRange();
+  if (document.activeElement !== $("f-photos")) $("f-photos").value = S.photos;
+  const recv = receive().map(x => `<li>${esc(x)}</li>`).join("") + comp().map(x => `<li>${esc(x)} <small>· complimentary</small></li>`).join("");
+  const per = S.events.filter(e => e.reels).map(e => esc(e.name) + " " + e.reels).join(" · ");
+  $("recv").innerHTML = recv + (per ? `<li><small>Reels per event: ${per}</small></li>` : "");
+  const P = price();
+  if (!S.manual) S.total = P.sugg;
+  $("sugg").textContent = inr(P.sugg);
+  $("suggSub").textContent = S.manual && S.total !== P.sugg ? "Suggested from your rates · your total is " + inr(S.total) : "Suggested from your rates";
+  if (document.activeElement !== $("total")) $("total").value = S.total ? S.total.toLocaleString("en-IN") : "";
+  $("useSugg").hidden = !S.manual || S.total === P.sugg;
+  const keep = S.total - P.cost, pct = S.total ? Math.round(keep / S.total * 100) : 0;
+  $("bd").innerHTML = `<table class="bd">${P.L.map(r => `<tr><td>${esc(r[0])}</td><td>${inr(r[1])}</td></tr>`).join("")}
+    ${P.sugg !== P.raw ? `<tr><td>Rounded up to the nearest ${inr(R.round)}</td><td>${inr(P.sugg - P.raw)}</td></tr>` : ""}
+    <tr class="sum"><td>Suggested total</td><td>${inr(P.sugg)}</td></tr></table>
+    <p class="keep">Crew and editor cost <b>${inr(P.cost)}</b> · you keep <b>${inr(keep)}</b> (${pct}%) at ${inr(S.total)}. Travel is extra.</p>`;
+  if (!$("oText").hidden && !textDirty) setText();
+  if (!$("oPdf").hidden) preview();
+  waLinks();
+}
+
+/* ---------- events and fields ---------- */
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.dataset.s){
+    if (t.dataset.s === "photos"){ S.photos = t.value; S.photosManual = !!t.value.trim(); }
+    else if (t.dataset.s === "venue"){ const old = noteFor(); S.venue = t.value; const nu = noteFor(); S.events.forEach(e => { if (e.note === old) e.note = nu; }); drawEvents(); }
+    else S[t.dataset.s] = t.value;
+    recalc(); return;
+  }
+  if (t.dataset.r){ R[t.dataset.r] = Math.max(0, +t.value || 0); store.set("evq-rates", R); recalc(); return; }
+  const card = t.closest(".ev");
+  if (card && t.dataset.k){ const e = S.events[+card.dataset.i]; e[t.dataset.k] = t.type === "checkbox" ? t.checked : t.value; recalc(); }
+});
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.name === "side"){ const old = noteFor(); S.side = t.value; const nu = noteFor(); S.events.forEach(e => { if (e.note === old) e.note = nu; }); drawEvents(); recalc(); }
+  if (t.name === "col"){ S.col = t.value; S.events.forEach(e => Object.assign(e, crewFor(e.name))); resetReels(); drawEvents(); recalc(); }
+});
+$("evs").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const i = +b.closest(".ev").dataset.i, e = S.events[i];
+  if (b.dataset.act === "del"){ S.events.splice(i, 1); drawEvents(); recalc(); return; }
+  const k = b.dataset.k, was = isFilmed(e), max = k === "reels" ? 12 : 6;
+  e[k] = Math.max(0, Math.min(max, e[k] + (b.dataset.act === "inc" ? 1 : -1)));
+  b.parentNode.querySelector("b").textContent = e[k];
+  if ((k === "cin" || k === "iph") && (was !== isFilmed(e) || e.reels === 0 || !isFilmed(e))){
+    e.reels = reelDefault(e);
+    const rb = b.closest(".ev").querySelector('[data-k="reels"]'); if (rb) rb.parentNode.querySelector("b").textContent = e.reels;
+  }
+  recalc();
+});
+$("addEv").addEventListener("click", () => {
+  const ne = Object.assign({ name:"New event", date:"", note:noteFor(), drone:false }, crewFor("New event")); S.events.push(ne); ne.reels = reelDefault(ne);
+  drawEvents(); recalc();
+  const ins = $("evs").querySelectorAll(".ev-top input"); const last = ins[ins.length - 1]; if (last){ last.focus(); last.select(); }
+});
+$("total").addEventListener("input", () => { const n = +$("total").value.replace(/[^\d]/g, ""); S.total = n; S.manual = true; recalc(); });
+$("total").addEventListener("blur", () => { $("total").value = S.total ? S.total.toLocaleString("en-IN") : ""; });
+$("useSugg").addEventListener("click", () => { S.manual = false; recalc(); });
+$("perEv").addEventListener("change", () => { S.perEv = $("perEv").checked; recalc(); });
+$("compReel").addEventListener("change", () => { S.compReel = $("compReel").checked; recalc(); });
+$("resetRates").addEventListener("click", () => { R = Object.assign({}, DEF); store.set("evq-rates", R); drawRates(); recalc(); });
+
+function today(){ const d = new Date(); return d; }
+const dmy = d => d.getDate() + " " + MON[d.getMonth()].slice(0,3) + " " + d.getFullYear();
+function nextNo(){ return "EVQ-" + String(store.get("evq-next", 4)).padStart(4, "0"); }
+function markUsed(){ const m = S.no.match(/(\d+)\s*$/); if (m && +m[1] >= store.get("evq-next", 4)) store.set("evq-next", +m[1] + 1); }
+
+function start(raw){
+  if (!read(raw)){ $("perr").textContent = "Couldn't read that message. Paste the whole request from the enquiry form."; $("perr").className = "msg bad"; return; }
+  $("perr").textContent = "";
+  const t = today(), v = new Date(t); v.setDate(v.getDate() + 14);
+  S.no = nextNo(); S.date = dmy(t); S.valid = dmy(v); S.manual = false; S.perEv = false; $("perEv").checked = false;
+  S.photosManual = false; S.compReel = true; $("compReel").checked = true;
+  $("oText").hidden = true; $("oPdf").hidden = true; textDirty = false;
+  drawTop(); drawEvents(); drawRates(); recalc();
+  $("s2").hidden = false; $("s2").classList.remove("in"); void $("s2").offsetWidth; $("s2").classList.add("in");
+  $("s2").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+$("read").addEventListener("click", () => start($("raw").value));
+$("sample").addEventListener("click", () => { $("raw").value = SAMPLE; start(SAMPLE); });
+$("again").addEventListener("click", () => { $("s2").hidden = true; $("raw").value = ""; window.scrollTo({ top:0, behavior:"smooth" }); $("raw").focus(); });
+
+/* ---------- WhatsApp ---------- */
+function waNumber(){
+  let d = String(S.phone || "").replace(/\D/g, "");
+  if (d.length === 11 && d[0] === "0") d = d.slice(1);
+  if (d.length === 10) d = "91" + d;
+  return d.length >= 11 ? d : "";
+}
+function waLinks(){
+  const n = waNumber();
+  [["waClient", $("qtext").value], ["waClient2", ""]].forEach(([id, txt]) => {
+    const a = $(id); a.hidden = !n;
+    a.href = n ? "https://wa.me/" + n + (txt ? "?text=" + encodeURIComponent(txt) : "") : "#";
+  });
+}
+
+/* ---------- text output ---------- */
+let textDirty = false;
+function setText(){ $("qtext").value = quoteText(); waLinks(); }
+$("qtext").addEventListener("input", () => { textDirty = true; waLinks(); });
+$("goText").addEventListener("click", () => {
+  if (!S.events.length){ alertMsg("Add at least one event first."); return; }
+  textDirty = false; setText(); $("tmsg").textContent = ""; $("oText").hidden = false; $("oPdf").hidden = true;
+  $("oText").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+$("copy").addEventListener("click", async () => {
+  const t = $("qtext").value; let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch(e){ try { $("qtext").select(); ok = document.execCommand("copy"); } catch(e2){} }
+  $("tmsg").textContent = ok ? "Copied. Paste it in the client's WhatsApp chat." : "Couldn't copy automatically. Select the text and copy it.";
+  if (ok) markUsed();
+});
+function alertMsg(m){ $("perr").textContent = m; }
+
+/* ---------- PDF: live preview in the locked template ---------- */
+function fill(d, imgs){
+  const e = s => String(s == null ? "" : s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const cov = d.coverage.map(([a, b, c, t, r]) => `<tr><td class="d" style="white-space:normal">${e(a)}</td><td>${e(b)}${c ? `<small>${e(c)}</small>` : ""}</td><td>${e(t)}${r ? `<small>${e(r)}</small>` : ""}</td></tr>`).join("");
+  const inv = d.invest.map(([a, b, c]) => `<tr><td>${e(a)}${b ? `<small>${e(b)}</small>` : ""}</td><td class="r">${e(c)}</td></tr>`).join("");
+  const li = L => L.map(x => `<li>${e(x)}</li>`).join("");
+  const vals = { no:e(d.no), date:e(d.date), valid:e(d.valid), client:e(d.client), first_name:e(d.first_name), occasion:e(d.occasion),
+    celebration:e(d.celebration), dates:e(d.dates), venue:e(d.venue), side:e(d.side), coverage_rows:cov, receive_items:li(d.receive),
+    comp_items:li(d.complimentary), invest_rows:inv, total:e(d.total), addons:d.addons };
+  return {
+    css: TPL_CSS.replace(/\{\{img_(\w+)\}\}/g, (m, k) => `url("${imgs[k]}")`),
+    body: TPL_BODY.replace(/\{\{(\w+)\}\}/g, (m, k) => vals[k] != null ? vals[k] : "")
+  };
+}
+const FIT_CSS = [
+  "",
+  ".frame{height:60mm!important}.greet{padding-top:3mm!important}",
+  ".frame{height:52mm!important}.greet{padding-top:2.5mm!important}.head{padding-top:5mm!important}.facts>div{padding:1.1mm 0!important}td small{display:inline!important}td small::before{content:' · '}",
+  ".frame{height:48mm!important}.greet{padding-top:2mm!important}.head{padding-top:4mm!important}.facts>div{padding:.8mm 0!important}td small{display:inline!important}td small::before{content:' · '}.inv td small{display:none!important}.cols li{padding:.25mm 0 .25mm 3.4mm!important}.upsell,.confirm{margin-top:2.4mm!important}"
+];
+let fitLevel = 0;
+const fontsReady = (document.fonts && document.fonts.load) ? Promise.all(["400 12px Cardo","italic 400 12px Cardo","400 12px Montserrat","600 12px Montserrat"].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve();
+let pvTimer = 0;
+function preview(){ clearTimeout(pvTimer); pvTimer = setTimeout(() => { fontsReady.then(drawPreview); }, 80); }
+function drawPreview(){
+  const { css, body } = fill(quoteData(), { p2:"tpl/p2.jpg", hero2:"tpl/hero2.jpg", p1:"tpl/p1.jpg" });
+  const host = $("pv"), sr = host.shadowRoot || host.attachShadow({ mode:"open" });
+  let ok = false;
+  for (fitLevel = 0; fitLevel < FIT_CSS.length; fitLevel++){
+    sr.innerHTML = `<style>${css}${FIT_CSS[fitLevel]}.evq{transform-origin:0 0;width:794px}.evq>.page{box-shadow:0 1px 14px rgba(0,0,0,.07);margin-bottom:24px}.evq>.page:last-child{margin-bottom:0}</style><div class="evq">${body}</div>`;
+    const p1 = sr.querySelector(".page"), c = p1.querySelector(".confirm"), f = p1.querySelector(".foot");
+    if (c.getBoundingClientRect().bottom <= f.getBoundingClientRect().top - 2){ ok = true; break; }
+  }
+  if (!ok) fitLevel = FIT_CSS.length - 1;
+  $("fitmsg").textContent = ok ? "" : "Page one is too full. Shorten the event notes, or turn off the price for each event.";
+  $("fitmsg").className = ok ? "msg" : "msg bad";
+  fitPv();
+}
+function fitPv(){
+  const host = $("pv"), doc = host.shadowRoot && host.shadowRoot.querySelector(".evq"); if (!doc) return;
+  const k = host.clientWidth / 794; doc.style.transform = "scale(" + k + ")"; host.style.height = Math.ceil(doc.offsetHeight * k) + "px";
+}
+const pvObserver = new ResizeObserver(() => fitPv()); pvObserver.observe($("pv"));
+$("goPdf").addEventListener("click", () => {
+  if (!S.events.length){ alertMsg("Add at least one event first."); return; }
+  $("dmsg").textContent = ""; $("oPdf").hidden = false; $("oText").hidden = true; preview(); waLinks();
+  $("oPdf").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+
+/* ---------- PDF: render each A4 page and write the file ---------- */
+async function dataUrl(u){ const b = await (await fetch(u)).blob(); return await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }); }
+let ASSETS = null;
+async function assets(){
+  if (ASSETS) return ASSETS;
+  const u = await Promise.all(["tpl/p2.jpg","tpl/hero2.jpg","tpl/p1.jpg","fonts/cardo-400.woff","fonts/cardo-400i.woff","fonts/mont-400.woff","fonts/mont-600.woff"].map(dataUrl));
+  const ff = (fam, src, w, s, extra) => `@font-face{font-family:'${fam}';src:url(${src}) format('woff');font-weight:${w};font-style:${s};${extra || ""}}`;
+  ASSETS = { imgs:{ p2:u[0], hero2:u[1], p1:u[2] },
+    fonts: ff("Cardo", u[3], 400, "normal") + ff("Cardo", u[4], 400, "italic") + ff("Cardo", u[5], 400, "normal", "unicode-range:U+20B9;") + ff("Montserrat", u[5], 400, "normal") + ff("Montserrat", u[6], 600, "normal") };
+  return ASSETS;
+}
+async function raster(css, pageNode, K){
+  const W = 794, H = 1123;
+  const doc = document.implementation.createHTMLDocument("");
+  const wrap = doc.createElement("div"); wrap.className = "evq"; wrap.setAttribute("style", "width:" + W + "px;height:" + H + "px");
+  const st = doc.createElement("style"); st.textContent = css; wrap.appendChild(st); wrap.appendChild(doc.importNode(pageNode, true));
+  const xml = new XMLSerializer().serializeToString(wrap);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * K}" height="${H * K}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
+  const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  await img.decode(); await new Promise(r => setTimeout(r, 60));
+  const c = document.createElement("canvas"); c.width = W * K; c.height = H * K;
+  const g = c.getContext("2d"); g.fillStyle = "#FBF8F4"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((ok, no) => { try { c.toBlob(b => b ? ok(b) : no(new Error("empty")), "image/jpeg", 0.9); } catch(e){ no(e); } });
+  return { bytes:new Uint8Array(await blob.arrayBuffer()), w:c.width, h:c.height };
+}
+function pdf(pages, title){
+  const enc = new TextEncoder(), parts = [], off = []; let pos = 0;
+  const w = s => { const b = typeof s === "string" ? enc.encode(s) : s; parts.push(b); pos += b.length; };
+  const obj = id => { off[id] = pos; w(id + " 0 obj\n"); };
+  const PW = 595.28, PH = 841.89, n = pages.length;
+  w("%PDF-1.4\n"); w(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1); w("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  obj(2); w("<< /Type /Pages /Kids [" + pages.map((p, i) => (4 + 3 * i) + " 0 R").join(" ") + "] /Count " + n + " >>\nendobj\n");
+  obj(3); w("<< /Title (" + title.replace(/[^\x20-\x7e]/g, "").replace(/[()\\]/g, "\\$&") + ") /Author (Evermoon Weddings) >>\nendobj\n");
+  pages.forEach((p, i) => {
+    const pid = 4 + 3 * i, iid = pid + 1, cid = pid + 2, cs = "q " + PW + " 0 0 " + PH + " 0 0 cm /Im" + i + " Do Q";
+    obj(pid); w("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im" + i + " " + iid + " 0 R >> >> /Contents " + cid + " 0 R >>\nendobj\n");
+    obj(iid); w("<< /Type /XObject /Subtype /Image /Width " + p.w + " /Height " + p.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.bytes.length + " >>\nstream\n"); w(p.bytes); w("\nendstream\nendobj\n");
+    obj(cid); w("<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream\nendobj\n");
+  });
+  const size = 4 + 3 * n, x = pos;
+  let t = "xref\n0 " + size + "\n0000000000 65535 f \n";
+  for (let i = 1; i < size; i++) t += String(off[i]).padStart(10, "0") + " 00000 n \n";
+  w(t + "trailer\n<< /Size " + size + " /Root 1 0 R /Info 3 0 R >>\nstartxref\n" + x + "\n%%EOF\n");
+  return new Blob(parts, { type:"application/pdf" });
+}
+async function buildPdf(){
+  await fontsReady; clearTimeout(pvTimer); drawPreview();
+  const A = await assets(), { css, body } = fill(quoteData(), A.imgs);
+  const tmp = document.implementation.createHTMLDocument(""); tmp.body.innerHTML = body;
+  const full = A.fonts + css + FIT_CSS[fitLevel] + ".evq{background:#FBF8F4}";
+  const pages = [];
+  for (const sec of tmp.querySelectorAll("section.page")) pages.push(await raster(full, sec, 2.6));
+  return pdf(pages, "Evermoon Weddings Quotation " + S.no + " " + S.client);
+}
+function fileName(){
+  const nm = (S.client || "Client").replace(/&/g, " ").replace(/[^A-Za-z0-9 ]/g, "").trim().split(/\s+/).join("_");
+  const ds = parseDates(S.dates); const d = ds[0];
+  return nm + (d ? "_" + MON[d.getMonth()].slice(0,3) + "_" + d.getFullYear() : "") + "_Quotation.pdf";
+}
+let DL = null;
+try { if (window.claude && window.claude.use) window.claude.use("downloads").then(x => { DL = x; }).catch(() => {}); } catch(e){}
+$("dl").addEventListener("click", async () => {
+  const b = $("dl"), m = $("dmsg"); b.disabled = true; b.textContent = "Preparing…"; m.className = "msg"; m.textContent = "";
+  try {
+    const blob = await buildPdf(), name = fileName();
+    if (DL){
+      try { await DL.save({ filename:name, data:blob }); }
+      catch(e1){ if (e1 && /decline|cancel|abort|denied/i.test(String(e1.message || e1.code || e1))) throw e1; await DL.save({ filename:name, data:new Uint8Array(await blob.arrayBuffer()) }); }
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    }
+    markUsed();
+    m.textContent = name + " (" + Math.round(blob.size / 1024) + " KB) is ready. Attach it in the client's WhatsApp chat.";
+  } catch(e){
+    m.className = "msg bad";
+    m.textContent = /secur|taint/i.test(String(e && (e.name + e.message))) ? "This browser can't make the PDF. Open this page on your Mac, or use Quote as text." : "The PDF wasn't saved. Please try again.";
+  }
+  b.disabled = false; b.textContent = "Download PDF";
+});
+}
+</script>
+</body>
+</html>
