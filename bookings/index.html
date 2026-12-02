@@ -90,6 +90,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
 .plist li .r{display:flex;align-items:center;gap:12px;white-space:nowrap}
 .plist li.done .l{color:var(--soft)}
 .plist .x{all:unset;cursor:pointer;color:var(--soft);width:28px;height:28px;display:grid;place-items:center}
+.payin{width:104px;font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--hair);background:#fff;color:var(--ink)}
 .addpay{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:12px;align-items:end;margin-top:10px}
 .addpay .btn{margin:0;padding:12px 14px;width:auto}
 .ulist{margin:0;padding-left:18px;font-size:14.5px}
@@ -194,6 +195,24 @@ const find = id => { const b = B.find(x => x.id === id); return b ? clone(b) : n
 const say = (t, bad) => { const m = $("gmsg"); m.className = "msg" + (bad ? " bad" : ""); m.textContent = t; };
 const plus = m => m.travelOpen ? " + travel" : "";
 const wa = p => { const d = String(p || "").replace(/\D/g, ""); return d.length >= 10 ? "https://wa.me/" + (d.length === 10 ? "91" + d : d) : ""; };
+/* WhatsApp confirmations: to the client, and to each crew member with their date, event and amount */
+const waTo = (phone, text) => (wa(phone) || "https://wa.me/") + "?text=" + encodeURIComponent(text);
+const dayLine = d => (d.date ? BK.nice(d.date) : "Date to confirm") + " · " + d.name;
+function crewJobs(b){
+  const m = new Map();
+  (b.days || []).forEach(d => slotsOf(d).forEach(sl => { if (!sl.name || /^adnan$/i.test(sl.name.trim())) return; if (!m.has(sl.name)) m.set(sl.name, []); m.get(sl.name).push({ d, r:sl.r }); }));
+  return m;
+}
+const crewAmt = (b, name) => { const v = b.crewPay && b.crewPay[name]; if (v != null && v !== "") return num(v); const c = CREW.find(x => x.name === name); return c && num(c.rate) ? num(c.rate) : 0; };
+function crewMsg(b, name, jobs){
+  const amt = crewAmt(b, name), roles = [...new Set(jobs.map(j => j.r === "x" ? "Crew" : BK.ROLE[j.r]))].join(" & ");
+  return ["Hi " + name + ", confirming your booking with Evermoon Weddings.", "", b.client, ...jobs.map(j => dayLine(j.d)), b.location ? "Location: " + b.location : "", "Role: " + roles, amt ? "Amount: " + inr(amt) : "", "", "Please reply to confirm. Thank you!", "Adnan · Evermoon Weddings"].filter((x, i, a) => x !== "" || (a[i - 1] !== "" && i)).join("\n");
+}
+function clientMsg(b){
+  const m = BK.money(b);
+  return ["Hello " + b.client + ",", "", "Your booking with Evermoon Weddings is confirmed.", "", ...(b.days || []).map(dayLine), b.location ? "Venue: " + b.location : "", "",
+    "Package: " + inr(m.grand) + plus(m), m.adv ? "Advance received: " + inr(m.adv) : "", "Balance: " + inr(m.bal) + plus(m), "", "Thank you for trusting us. We can't wait to tell your story.", "Adnan · Evermoon Weddings"].filter((x, i, a) => x !== "" || (a[i - 1] !== "" && i)).join("\n");
+}
 const crewNames = () => [...new Set(["Adnan"].concat(CREW.map(c => c.name)).filter(Boolean))];
 const outSum = b => { const L = (b.deliverables || []).map(s => s.replace(/\s*\(.*?\)\s*/g, " ").trim()); return L.slice(0, 4).join(" · ") + (L.length > 4 ? " · +" + (L.length - 4) + " more" : ""); };
 
@@ -322,6 +341,11 @@ function drawPane(){
     </dl>
     <h4>Coverage &amp; crew</h4>
     <ul class="plist">${b.days.map(d => `<li><span class="l">${esc(d.date ? BK.nice(d.date) : "Date to confirm")} · ${esc(d.name)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc(d.team.join(", ") || "Coverage to confirm")}</small></span><span class="r" style="white-space:normal;text-align:right">${slotsOf(d).map(x => esc(BK.ROLE[x.r] + ": " + (x.name || "to find"))).join("<br>") || "No crew listed"}</span></li>`).join("")}</ul>
+    <h4>Confirm on WhatsApp</h4>
+    <ul class="plist">
+      <li><span class="l">${esc(b.client)}<small style="display:block;color:var(--soft);font-size:12.5px">Booking confirmed · dates, events, package, advance</small></span><span class="r"><a class="small-btn" href="${esc(waTo(b.phone, clientMsg(b)))}" target="_blank" rel="noopener">Send</a></span></li>
+      ${[...crewJobs(b)].map(([n, jobs]) => { const c = CREW.find(x => x.name === n); return `<li><span class="l">${esc(n)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc([...new Set(jobs.map(j => j.r === "x" ? "Crew" : BK.ROLE[j.r]))].join(" & "))} · ${jobs.length} day${jobs.length > 1 ? "s" : ""}${c && wa(c.phone) ? "" : " · no number, pick the contact in WhatsApp"}</small></span><span class="r"><input type="number" inputmode="numeric" class="payin" data-pay="${esc(n)}" value="${crewAmt(b, n) || ""}" placeholder="₹ amount" aria-label="Amount for ${esc(n)}"><a class="small-btn" href="${esc(waTo(c && c.phone, crewMsg(b, n, jobs)))}" target="_blank" rel="noopener">Send</a></span></li>`; }).join("")}
+    </ul>
     <h4>Output</h4>
     <ul class="ulist">${(b.deliverables || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>
     ${(b.complimentary || []).length ? `<p style="font-size:13.5px;color:var(--soft);margin:10px 0 0">Complimentary: ${esc(b.complimentary.join(" · "))}</p>` : ""}
@@ -369,6 +393,7 @@ document.addEventListener("change", e => {
   }
   if (t.dataset && t.dataset.typed != null){ const v = t.value.trim(); if (v) setSlot(t.closest(".slots"), +t.dataset.typed, v); else render(); }
   if (t.name === "view"){ view = t.value; render(); }
+  if (t.dataset && t.dataset.pay != null) change(openId, b => { b.crewPay = Object.assign({}, b.crewPay, { [t.dataset.pay]: num(t.value) }); }, true);
   if (t.id === "pStage") change(openId, b => { b.stage = t.value; });
   if (t.id === "pKm") change(openId, b => { b.travel.km = num(t.value); });
   if (t.id === "pNotes") change(openId, b => { b.notes = t.value; }, true);
