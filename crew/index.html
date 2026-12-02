@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Evermoon · Crew</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+/* VOICE: the same calm white-and-gold studio, practical
+   IDEA: a call sheet: pick a date, see who is on it and who is free to ring
+   PICTURE: the date strip and the free / booked lists for that day, at the top
+   COLOUR and TYPE: white, ink, gold; Cormorant Garamond for names and the date, Jost for the rest
+   LAYOUT: who's free on a date, then the crew list, then the add form */
+.wrap{max-width:1040px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 0 14px;scroll-snap-type:x mandatory}
+.days button{all:unset;cursor:pointer;flex:none;scroll-snap-align:start;border:1px solid var(--hair);padding:10px 14px;min-width:92px;text-align:center;transition:border-color .3s,background .3s}
+.days button b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:22px;line-height:1.1}
+.days button span{display:block;font-size:12px;color:var(--soft)}
+.days button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.days button[aria-pressed=true] span{color:#d9d3c9}
+.days button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.pickd{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-bottom:8px}
+.pickd label.f{margin:0;width:220px}
+.pickd input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--hair);padding:8px 0;border-radius:0;outline:none}
+.pickd input[type=date]:focus{border-bottom-color:var(--ink)}
+.bigdate{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:18px 0 14px}
+.cols3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:26px}
+@media(max-width:820px){.cols3{grid-template-columns:1fr}}
+.cols3 h2,.block h2{font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);font-weight:400;margin:0 0 10px}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{padding:10px 0;border-bottom:1px solid var(--hair);font-size:14.5px}
+.lst li b{font-weight:400;font-family:'Cormorant Garamond',Georgia,serif;font-size:19px}
+.lst li small{display:block;color:var(--soft);font-size:12.5px}
+.lst li.none{color:var(--soft)}
+.lst a{color:var(--ink)}
+.short{color:#8a5a1c}
+.block{margin-top:40px}
+.block .sub{font-size:14px;color:var(--soft);margin:0 0 14px}
+.scroll{overflow-x:auto}
+table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+.tb th{font-weight:400;font-size:12px;color:var(--soft);text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+.tb td{padding:12px 12px 12px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.tb td.n,.tb th.n{text-align:right;white-space:nowrap}
+.tb td b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:19px}
+.tb small{display:block;color:var(--soft);font-size:12.5px}
+.tb a{color:var(--ink)}
+.acts{white-space:nowrap}
+.small-btn{all:unset;cursor:pointer;font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:2px;margin-right:14px}
+.small-btn:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.small-btn.danger{color:#a3392b;border-color:#a3392b}
+.form{border:1px solid var(--hair);padding:24px 24px 6px;margin-top:18px}
+.unk{display:flex;flex-wrap:wrap;gap:8px}
+.unk button{all:unset;cursor:pointer;border:1px dashed var(--gold);padding:6px 12px;font-size:14px}
+.empty{border:1px dashed var(--hair);padding:22px;text-align:center;color:var(--soft);font-size:15px}
+.away{border:1px solid var(--hair);background:var(--wash);padding:26px;text-align:center;margin:0 auto 30px;max-width:560px}
+.away a{color:var(--ink)}
+.confirm{border:1px solid #d9b2ab;padding:12px 14px;margin:8px 0;font-size:14px}
+@media(max-width:700px){
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--hair)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start!important}
+  .stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft);font-size:12px;padding-top:2px}
+  .stack td:empty{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="../index.html">← Evermoon Studio</a>
+    <p class="brand">EVERMOON</p>
+    <p class="tag">Crew · private</p>
+  </header>
+
+  <p class="eyebrow">Your team</p>
+  <h1 class="t">Crew</h1>
+  <p class="lede">Who is on each shoot, who is free to call, and what each person charges.</p>
+
+  <div class="away" id="away" hidden>
+    <p style="margin:0 0 10px">Your crew list is kept inside your Evermoon Studio in Claude, next to your bookings.</p>
+    <p style="margin:0"><a href="https://claude.ai/artifact/KUAJUbYQAPq533tKxUrcB9" target="_blank" rel="noopener">Open Evermoon Studio in Claude</a> · claude.ai/artifact/KUAJUbYQAPq533tKxUrcB9</p>
+  </div>
+
+  <div id="app">
+    <section>
+      <h2 class="lbl" style="font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);font-weight:400">Who's free</h2>
+      <div class="days" id="days" aria-label="Upcoming shoot dates"></div>
+      <div class="pickd"><label class="f"><span>Or pick any date</span><input type="date" id="dt"></label></div>
+      <p class="bigdate" id="bigdate"></p>
+      <div class="cols3">
+        <div><h2>Shoots that day</h2><ul class="lst" id="lShoots"></ul></div>
+        <div><h2>Booked that day</h2><ul class="lst" id="lBooked"></ul></div>
+        <div><h2>Free to call</h2><ul class="lst" id="lFree"></ul></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Your crew</h2>
+      <p class="sub">Day rates stay here for you; they never go on anything a client sees.</p>
+      <div class="scroll"><table class="tb stack" id="tCrew">
+        <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th class="n">Day rate</th><th>Coming up</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="empty" id="eCrew" hidden>No crew yet. Add the people you work with below.</div>
+      <div id="unkWrap" hidden style="margin-top:18px"><p class="lbl">Names on your bookings that aren't in this list yet</p><div class="unk" id="unk"></div></div>
+
+      <div class="form" id="form">
+        <p class="lbl" id="fTitle" style="margin:0 0 14px">Add a crew member</p>
+        <div class="two">
+          <label class="f"><span>Name</span><input type="text" id="cName" autocomplete="off"></label>
+          <label class="f"><span>Role</span><select id="cRole"></select></label>
+          <label class="f"><span>Phone / WhatsApp</span><input type="tel" id="cPhone" inputmode="tel"></label>
+          <label class="f"><span>Day rate (₹)</span><input type="number" id="cRate" inputmode="numeric"></label>
+        </div>
+        <label class="f"><span>Notes (gear, area, what they're best at)</span><input type="text" id="cNotes"></label>
+        <div class="duo"><button class="btn" type="button" id="cSave">Add to crew</button><button class="btn ghost" type="button" id="cCancel">Clear</button></div>
+        <p class="msg" id="cmsg" role="status"></p>
+      </div>
+    </section>
+  </div>
+  <p class="foot">Evermoon Weddings · Thrissur, Kerala</p>
+</div>
+
+<script src="../shared/kit.js"></script>
+<script src="../shared/book.js"></script>
+<script>
+{
+const { $, esc, inr, num } = EV;
+let B = [], C = [], sel = "", picked = false, editId = null, delId = null;
+const today = BK.today();
+const RATE = { "Photographer":10000, "Cinematic videographer":10000, "iPhone videographer":5000, "Editor":10000 };
+const lc = s => String(s || "").trim().toLowerCase();
+const wa = p => { const d = String(p || "").replace(/\D/g, ""); return d.length >= 10 ? "https://wa.me/" + (d.length === 10 ? "91" + d : d) : ""; };
+$("cRole").innerHTML = BK.ROLES.map(r => `<option>${r}</option>`).join("");
+$("cRole").addEventListener("change", () => { $("cRate").placeholder = RATE[$("cRole").value] ? "Usually " + RATE[$("cRole").value] : ""; });
+$("cRole").dispatchEvent(new Event("change"));
+
+/* every crew name on every shoot day */
+function jobs(){
+  const J = {};
+  B.filter(b => b.stage !== "Cancelled").forEach(b => b.days.forEach(d => (d.crew || []).forEach(n => { (J[lc(n)] = J[lc(n)] || []).push({ name:n, date:d.date, client:b.client, event:d.name, loc:b.location }); })));
+  Object.values(J).forEach(a => a.sort((x, y) => (x.date || "9999").localeCompare(y.date || "9999")));
+  return J;
+}
+function shootDates(){ const s = new Set(); B.filter(b => b.stage !== "Cancelled").forEach(b => b.days.forEach(d => { if (d.date && d.date >= today) s.add(d.date); })); return [...s].sort(); }
+
+function render(){
+  const J = jobs(), dates = shootDates();
+  if (!picked) sel = dates[0] || today;
+  $("dt").value = sel;
+  $("days").innerHTML = dates.slice(0, 14).map(d => { const x = BK.date(d); return `<button type="button" data-day="${d}" aria-pressed="${d === sel}"><b>${x.getDate()} ${EV.MON[x.getMonth()].slice(0, 3)}</b><span>${EV.DOW[x.getDay()]}</span></button>`; }).join("") || '<p class="lbl" style="margin:0">No shoots booked ahead yet.</p>';
+  $("bigdate").textContent = BK.nice(sel);
+
+  const shoots = []; B.filter(b => b.stage !== "Cancelled").forEach(b => b.days.forEach(d => { if (d.date === sel) shoots.push({ b, d }); }));
+  $("lShoots").innerHTML = shoots.map(({ b, d }) => { const need = BK.needCount(d.need), have = (d.crew || []).length;
+    return `<li><b>${esc(b.client)}</b> · ${esc(d.name)}<small>${esc(b.location || "")}</small><small${have < need ? ' class="short"' : ""}>Needs ${esc(BK.needText(d.need) || "—")} · ${have ? "crew: " + esc(d.crew.join(", ")) : "no crew yet"}</small></li>`; }).join("") || '<li class="none">No shoot booked on this date.</li>';
+  const busy = new Set(); const booked = [];
+  shoots.forEach(({ b, d }) => (d.crew || []).forEach(n => { busy.add(lc(n)); booked.push({ n, b, d }); }));
+  $("lBooked").innerHTML = booked.map(x => `<li><b>${esc(x.n)}</b><small>${esc(x.b.client)} · ${esc(x.d.name)}</small></li>`).join("") || '<li class="none">Nobody yet.</li>';
+  const free = C.filter(c => !busy.has(lc(c.name))).sort((x, y) => (x.role || "").localeCompare(y.role || "") || x.name.localeCompare(y.name));
+  $("lFree").innerHTML = free.map(c => { const w = wa(c.phone); return `<li><b>${esc(c.name)}</b><small>${esc(c.role || "")}${c.rate ? " · " + esc(inr(num(c.rate))) + "/day" : ""}</small><small>${esc(c.phone || "")}${w ? ` · <a href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</small></li>`; }).join("") || `<li class="none">${C.length ? "Everyone in your crew is booked." : "Add your crew below to see who's free."}</li>`;
+
+  $("tCrew").tBodies[0].innerHTML = C.slice().sort((x, y) => x.name.localeCompare(y.name)).map(c => {
+    const up = (J[lc(c.name)] || []).filter(j => j.date && j.date >= today), w = wa(c.phone);
+    return `<tr><td data-l="Name"><b>${esc(c.name)}</b>${c.notes ? `<small>${esc(c.notes)}</small>` : ""}</td>
+      <td data-l="Role">${esc(c.role || "")}</td>
+      <td data-l="Phone">${esc(c.phone || "—")}${w ? `<small><a href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a></small>` : ""}</td>
+      <td class="n" data-l="Day rate">${c.rate ? esc(inr(num(c.rate))) : "—"}</td>
+      <td data-l="Coming up">${up.length ? up.slice(0, 3).map(j => `${esc(BK.nice(j.date).replace(/ \d{4}$/, ""))} · ${esc(j.client)}`).join("<br>") + (up.length > 3 ? `<small>+${up.length - 3} more</small>` : "") : "<small>Nothing booked</small>"}</td>
+      <td class="acts"><button class="small-btn" type="button" data-edit="${esc(c.id)}">Edit</button><button class="small-btn danger" type="button" data-del="${esc(c.id)}">Remove</button>
+        ${delId === c.id ? `<div class="confirm">Remove ${esc(c.name)} from your crew list? Their names stay on past bookings.<br><button class="small-btn danger" type="button" data-delyes="${esc(c.id)}">Remove</button><button class="small-btn" type="button" data-delno="1">Keep</button></div>` : ""}</td></tr>`;
+  }).join("");
+  $("eCrew").hidden = C.length > 0;
+  const knownN = new Set(C.map(c => lc(c.name)).concat(["adnan"]));
+  const unk = [...new Set(Object.values(J).map(a => a[0].name).filter(n => !knownN.has(lc(n))))];
+  $("unkWrap").hidden = !unk.length;
+  $("unk").innerHTML = unk.map(n => `<button type="button" data-addname="${esc(n)}">+ ${esc(n)}</button>`).join("");
+}
+
+function fill(c){
+  editId = c ? c.id : null;
+  $("cName").value = c ? c.name : ""; $("cRole").value = c && c.role ? c.role : BK.ROLES[0]; $("cPhone").value = c ? c.phone || "" : ""; $("cRate").value = c && c.rate ? c.rate : ""; $("cNotes").value = c ? c.notes || "" : "";
+  $("fTitle").textContent = c ? "Edit " + c.name : "Add a crew member"; $("cSave").textContent = c ? "Save changes" : "Add to crew";
+  $("cRole").dispatchEvent(new Event("change"));
+}
+$("cCancel").addEventListener("click", () => { fill(null); $("cmsg").textContent = ""; });
+$("cSave").addEventListener("click", async () => {
+  const name = $("cName").value.trim().replace(/\s+/g, " "), m = $("cmsg");
+  if (!name){ m.className = "msg bad"; m.textContent = "Add a name first."; $("cName").focus(); return; }
+  if (!editId && C.some(c => lc(c.name) === lc(name))){ m.className = "msg bad"; m.textContent = name + " is already in your crew."; return; }
+  const db = await BK.db(); if (!db) return;
+  const id = editId || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + "-" + Date.now().toString(36).slice(-4);
+  const old = C.find(c => c.id === id);
+  const doc = { name, role:$("cRole").value, phone:$("cPhone").value.trim(), rate:num($("cRate").value), notes:$("cNotes").value.trim(), created:old && old.created || new Date().toISOString() };
+  try {
+    await db.doc("crew/" + id).set(doc);
+    m.className = "msg"; m.textContent = (editId ? "Saved " : "Added ") + name + ".";
+    if (old && lc(old.name) !== lc(name)) await renameOnBookings(old.name, name);
+    fill(null);
+  } catch(e){ m.className = "msg bad"; m.textContent = "That wasn't saved. Please try again."; }
+});
+/* a renamed crew member keeps their shoots */
+async function renameOnBookings(from, to){
+  for (const x of B){
+    if (!x.days.some(d => (d.crew || []).some(n => lc(n) === lc(from)))) continue;
+    const b = JSON.parse(JSON.stringify(x));
+    b.days.forEach(d => { d.crew = (d.crew || []).map(n => lc(n) === lc(from) ? to : n); });
+    await BK.save(b); const r = await BK.sync(b); if (r.changed) await BK.save(b).catch(() => {});
+  }
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.day){ sel = t.dataset.day; picked = true; render(); }
+  else if (t.dataset.edit){ fill(C.find(c => c.id === t.dataset.edit)); $("form").scrollIntoView({ behavior:"smooth", block:"center" }); $("cName").focus({ preventScroll:true }); }
+  else if (t.dataset.del){ delId = t.dataset.del; render(); }
+  else if (t.dataset.delno){ delId = null; render(); }
+  else if (t.dataset.delyes){ const db = await BK.db(); try { await db.doc("crew/" + t.dataset.delyes).delete(); } catch(err){} delId = null; render(); }
+  else if (t.dataset.addname){ fill(null); $("cName").value = t.dataset.addname; $("form").scrollIntoView({ behavior:"smooth", block:"center" }); $("cPhone").focus({ preventScroll:true }); }
+});
+$("dt").addEventListener("change", () => { if ($("dt").value){ sel = $("dt").value; picked = true; render(); } });
+
+(async () => {
+  const db = await BK.db();
+  if (!db){ $("away").hidden = false; $("app").hidden = true; return; }
+  db.collection("bookings").onSnapshot(s => { B = s.docs.map(d => JSON.parse(JSON.stringify(d.data()))).filter(b => Array.isArray(b.days)); render(); }, () => {});
+  db.collection("crew").onSnapshot(s => { C = s.docs.map(d => Object.assign(JSON.parse(JSON.stringify(d.data())), { id:d.id })).filter(c => c.name); render(); }, () => {});
+  render();
+})();
+}
+</script>
+</body>
+</html>

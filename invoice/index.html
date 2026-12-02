@@ -131,11 +131,13 @@
       </div>
       <p class="msg" id="dmsg"></p>
     </section>
+    <p class="msg" id="bkmsg" role="status" style="margin-top:18px"></p>
   </section>
   <p class="foot">Evermoon Weddings · Thrissur, Kerala</p>
 </div>
 
 <script src="../shared/kit.js"></script>
+<script src="../shared/book.js"></script>
 <script>
 {
 const { $, esc, inr, num, store } = EV;
@@ -455,7 +457,8 @@ let textDirty = false;
 function textInvoice(){
   const d = data(), m = money(), L = [];
   L.push("*EVERMOON WEDDINGS · INVOICE*", d.no + " · " + d.date, "");
-  L.push("*Client:* " + d.client, "*Event:* " + d.event, "*Date(s):* " + d.dates, "*Location:* " + d.location, "*Status:* " + d.status, "");
+  L.push("*Client:* " + d.client); if (I.phone) L.push("*Phone:* " + I.phone);
+  L.push("*Event:* " + d.event, "*Date(s):* " + d.dates, "*Location:* " + d.location, "*Status:* " + d.status, "");
   L.push("*COVERAGE*"); d.events.forEach(e => { L.push(e.head); e.lines.forEach(x => L.push("• " + x)); });
   L.push("", "*DELIVERABLES*"); d.deliverables.forEach(x => L.push("• " + x));
   if (d.complimentary.length){ L.push("", "*COMPLIMENTARY*"); d.complimentary.forEach(x => L.push("• " + x)); }
@@ -474,7 +477,20 @@ function waLinks(){
   [["waText", $("qtext").value], ["waPdf", ""]].forEach(([id, t]) => { const a = $(id); a.hidden = !n; a.href = n ? "https://wa.me/" + n + (t ? "?text=" + encodeURIComponent(t) : "") : "#"; });
 }
 $("goText").addEventListener("click", () => { textDirty = false; setText(); $("tmsg").textContent = ""; $("oText").hidden = false; $("oPdf").hidden = true; $("oText").scrollIntoView({ behavior:"smooth", block:"start" }); });
-$("copy").addEventListener("click", async () => { const ok = await EV.copy($("qtext").value, $("qtext")); $("tmsg").textContent = ok ? "Copied. Paste it in the client's WhatsApp chat." : "Select the text and copy it."; if (ok) remember(); });
+$("copy").addEventListener("click", async () => { const ok = await EV.copy($("qtext").value, $("qtext")); $("tmsg").textContent = ok ? "Copied. Paste it in the client's WhatsApp chat." : "Select the text and copy it."; if (ok){ remember(); toBookings(); } });
+/* every invoice you send goes into Bookings and your Google Calendar by itself */
+let bkBusy = false;
+async function toBookings(){
+  const m = $("bkmsg"); if (bkBusy || !m) return;
+  const db = await BK.db();
+  if (!db){ m.className = "msg"; m.textContent = "Bookings and your calendar fill in when you make invoices in Evermoon Studio inside Claude."; return; }
+  bkBusy = true; m.className = "msg"; m.textContent = "Adding this booking…";
+  try {
+    const { b, isNew, cal } = await BK.fromInvoiceAll(JSON.parse(JSON.stringify(I)));
+    m.innerHTML = esc((isNew ? "Added " : "Updated ") + b.client + " in ") + '<a href="../bookings/index.html" style="color:inherit">Bookings</a>' + esc(cal.ok ? " and your Google Calendar. Add the crew there." : ". " + BK.calSays(cal));
+  } catch(e){ m.className = "msg bad"; m.textContent = "This invoice didn't reach Bookings. Download or copy it again to retry."; }
+  bkBusy = false;
+}
 
 /* ---------- PDF ---------- */
 const fontsReady = (document.fonts && document.fonts.load) ? Promise.all(["400 12px Cardo","italic 400 12px Cardo","400 12px Montserrat","600 12px Montserrat"].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve();
@@ -514,10 +530,17 @@ $("dl").addEventListener("click", async () => {
     const blob = await EV.makePdf(css, invoiceHtml(d), name, "Evermoon Weddings Invoice " + I.no + " " + I.client, { kind:"invoice", body:JSON.parse(JSON.stringify(I)) });
     remember();
     m.textContent = name + " (" + Math.round(blob.size / 1024) + " KB) is downloading. Attach it in the client's WhatsApp chat.";
+    toBookings();
   } catch(e){ m.className = "msg bad"; m.textContent = /secur|taint/i.test(String(e && (e.name + e.message))) ? "This browser can't make the PDF. Open this page on your Mac." : "The PDF wasn't made. Please try again."; }
   b.disabled = false; b.textContent = "Download PDF";
 });
 if (location.hash === "#from-quote" && Q) { const u = $("useQ"); if (u) u.click(); }
+/* the next ADZ number follows your bookings, so your phone and Mac never give out the same one */
+(async () => { const db = await BK.db(); if (!db) return;
+  try { const s = await db.collection("bookings").get(); let hi = 0;
+    s.docs.forEach(d => { const m = String((d.data() || {}).no || d.id).match(/ADZ-(\d+)/i); if (m) hi = Math.max(hi, +m[1]); });
+    if (hi && hi + 1 > store.get("evm-adz-next", 797)){ store.set("evm-adz-next", hi + 1); if (!I.client && I.no) I.no = "ADZ-" + String(hi + 1).padStart(4, "0"); }
+  } catch(e){} })();
 }
 </script>
 </body>

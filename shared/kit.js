@@ -292,7 +292,7 @@ EV.readInvoiceText = function(raw){
     if (/^[•·-]\s+/.test(s)){ if (cur) cur.lines.push(s.replace(/^[•·-]\s+/, "")); }
     else { const p = s.split(/\s+·\s+/); cur = p.length > 1 ? { date:p[0], name:p.slice(1).join(" · "), lines:[] } : { date:"", name:s, lines:[] }; events.push(cur); }
   });
-  const I = { client:field(L, "Client"), event:field(L, "Event"), dates:field(L, "Date(s)"), location:field(L, "Location"), status:field(L, "Status"),
+  const I = { client:field(L, "Client"), phone0:field(L, "Phone"), event:field(L, "Event"), dates:field(L, "Date(s)"), location:field(L, "Location"), status:field(L, "Status"),
     no:(t.match(/ADZ-\d+/) || [""])[0], phone:"", events:events.map(e => ({ date:e.date, name:e.name, lines:e.lines.join("\n") })),
     deliverables:bullets(section(L, "DELIVERABLES", H)).join("\n"), complimentary:bullets(section(L, "COMPLIMENTARY", H)).join("\n"),
     prices:[], travelMode:"km", travelAmt:"", discount:"", advance:"", mode:"via UPI", due:field(L, "Balance due") || "On the event day" };
@@ -304,6 +304,7 @@ EV.readInvoiceText = function(raw){
     else I.prices.push({ label, amt:String(amt(v)) });
   });
   I.advance = String(amt(field(L, "Advance paid")));
+  I.phone = I.phone0; delete I.phone0;
   return I.client || I.prices.length ? I : null;
 };
 /* older PDFs (made before the studio): read what the labels give */

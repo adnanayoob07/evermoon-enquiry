@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Evermoon · Bookings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+/* VOICE: a calm studio ledger, white and gold, like the rest of Evermoon Studio
+   IDEA: the shoot diary on a desk: dated rows, crew pencilled in, money ruled off below
+   PICTURE: the shoot-days table itself, at the top, with the four figures above it
+   COLOUR and TYPE: white, ink, one gold; Cormorant Garamond for names and figures, Jost for the rest
+   LAYOUT: figures, filter, shoot days, then bookings and payments, then add an older invoice */
+.wrap{max-width:1120px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--hair);margin:0 0 26px}
+.figs>div{padding:16px 18px 18px;border-left:1px solid var(--hair)}
+.figs>div:first-child{border-left:0;padding-left:0}
+.figs span{display:block;font-size:12px;color:var(--soft)}
+.figs b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(24px,3vw,32px);line-height:1.15;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.figs small{display:block;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.figs{grid-template-columns:1fr 1fr}.figs>div:nth-child(3){border-left:0;padding-left:0}.figs>div:nth-child(n+3){border-top:1px solid var(--hair)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 8px}
+.bar .chips{margin:0}
+.bar input[type=search]{width:min(320px,100%);font:inherit;font-size:16px;border:0;border-bottom:1px solid var(--hair);padding:8px 0;outline:none;background:transparent}
+.bar input[type=search]:focus{border-bottom-color:var(--ink)}
+.block{margin-top:34px}
+.block h2{font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);font-weight:400;margin:0 0 6px}
+.block .sub{font-size:14px;color:var(--soft);margin:0 0 14px}
+.head2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 18px}
+.scroll{overflow-x:auto}
+table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+.tb th{font-weight:400;font-size:12px;color:var(--soft);text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+.tb td{padding:13px 12px 13px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.tb td.n,.tb th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb .date b{display:block;font-weight:400;white-space:nowrap}
+.tb .date small,.tb small{display:block;color:var(--soft);font-size:12.5px}
+.tb .who b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:19px;line-height:1.2;display:block}
+.tb tr.past td{color:var(--soft)}
+.tb tr.cancel td{color:var(--soft);text-decoration:line-through}
+.tb tr.today td{background:#fbf8f2}
+.tag2{display:inline-block;font-size:11px;letter-spacing:.08em;border:1px solid var(--hair);padding:1px 8px;margin-top:4px;color:var(--soft)}
+.tag2.gold{border-color:var(--gold);color:#7d6235}
+.tag2.red{border-color:#d9b2ab;color:#a3392b}
+.crewbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:180px}
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--wash);border:1px solid var(--hair);padding:3px 4px 3px 10px;font-size:13.5px}
+.pill button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;color:var(--soft);font-size:15px}
+.pill button:hover{color:var(--ink)}
+.crewbox input{width:130px;font:inherit;font-size:16px;border:0;border-bottom:1px dashed var(--hair);padding:4px 0;background:transparent;outline:none}
+.crewbox input:focus{border-bottom:1px solid var(--ink)}
+.need{font-size:12px;color:#8a5a1c;width:100%}
+.need.ok{color:var(--soft)}
+.cal{font-size:12.5px;color:var(--soft);white-space:nowrap}
+.cal.ok{color:#4d6b3c}
+.cal.wait{color:#8a5a1c}
+.out2{font-size:13.5px;color:var(--soft);max-width:30ch}
+.bal b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:19px;color:var(--ink)}
+.small-btn{all:unset;cursor:pointer;font-size:11px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:2px;white-space:nowrap}
+.small-btn:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.empty{border:1px dashed var(--hair);padding:28px;text-align:center;color:var(--soft);font-size:15px}
+.away{border:1px solid var(--hair);background:var(--wash);padding:26px;text-align:center;margin:0 auto 30px;max-width:560px}
+.away a{color:var(--ink)}
+/* details panel */
+.drawer{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(22,21,20,.28)}
+.drawer .pane{width:min(560px,100%);height:100%;overflow-y:auto;background:#fff;padding:26px 26px 60px;box-shadow:-20px 0 60px -30px rgba(0,0,0,.4);animation:slide .35s var(--ease) both}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.drawer .pane{animation:none}}
+.pane .close{all:unset;cursor:pointer;float:right;font-size:11px;letter-spacing:.3em;text-transform:uppercase;padding:8px 0 8px 12px}
+.pane h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:34px;line-height:1.1;margin:18px 0 4px}
+.pane .meta2{color:var(--soft);font-size:14px;margin:0 0 18px}
+.pane h4{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:400;margin:26px 0 10px}
+.facts{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 14px;font-size:14.5px}
+.facts dt{color:var(--soft)}
+.facts dd{margin:0}
+.facts a{color:var(--ink)}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:14.5px}
+.plist li .r{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.plist li.done .l{color:var(--soft)}
+.plist .x{all:unset;cursor:pointer;color:var(--soft);width:28px;height:28px;display:grid;place-items:center}
+.addpay{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:12px;align-items:end;margin-top:10px}
+.addpay .btn{margin:0;padding:12px 14px;width:auto}
+.ulist{margin:0;padding-left:18px;font-size:14.5px}
+.ulist li{margin:3px 0}
+.danger{color:#a3392b;border-color:#a3392b}
+.confirm{border:1px solid #d9b2ab;padding:14px;margin-top:12px;font-size:14.5px}
+.confirm .duo{margin-top:10px}
+.confirm .btn{padding:12px}
+@media(max-width:700px){
+  .tb{font-size:14px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--hair)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start!important}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-size:12px;padding-top:2px}
+  .stack td:empty{display:none}
+  .tb tr.today td{background:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="../index.html">← Evermoon Studio</a>
+    <p class="brand">EVERMOON</p>
+    <p class="tag">Bookings · private</p>
+  </header>
+
+  <p class="eyebrow">Every confirmed shoot</p>
+  <h1 class="t">Bookings</h1>
+  <p class="lede">Each invoice lands here by itself. You add the crew; payments and your Google Calendar keep up.</p>
+
+  <div class="away" id="away" hidden>
+    <p style="margin:0 0 10px">Your bookings are kept inside your Evermoon Studio in Claude, so they are the same on your phone and your Mac.</p>
+    <p style="margin:0"><a href="https://claude.ai/artifact/KUAJUbYQAPq533tKxUrcB9" target="_blank" rel="noopener">Open Evermoon Studio in Claude</a> · claude.ai/artifact/KUAJUbYQAPq533tKxUrcB9</p>
+  </div>
+
+  <div id="app">
+    <div class="figs" id="figs">
+      <div><span>Next shoot</span><b id="fNext">—</b><small id="fNextW">&nbsp;</small></div>
+      <div><span>Shoot days ahead</span><b id="fDays">0</b><small id="fDaysW">&nbsp;</small></div>
+      <div><span>Crew still to find</span><b id="fCrew">0</b><small id="fCrewW">&nbsp;</small></div>
+      <div><span>Balance to collect</span><b id="fBal">₹0</b><small id="fBalW">&nbsp;</small></div>
+    </div>
+
+    <div class="bar">
+      <div class="chips" id="view" role="radiogroup" aria-label="Show">
+        <label><input type="radio" name="view" value="up" checked><span>Coming up</span></label>
+        <label><input type="radio" name="view" value="past"><span>Past</span></label>
+        <label><input type="radio" name="view" value="all"><span>All</span></label>
+      </div>
+      <input type="search" id="q" placeholder="Search a name, number or place" aria-label="Search bookings">
+    </div>
+    <p class="msg" id="gmsg" role="status"></p>
+
+    <section class="block">
+      <div class="head2">
+        <div><h2>Shoot days</h2><p class="sub">One row for each event day. Type a crew name and press Enter; your calendar updates by itself.</p></div>
+        <button class="small-btn" type="button" id="syncAll">Update calendar</button>
+      </div>
+      <div class="scroll"><table class="tb stack" id="tDays">
+        <thead><tr><th>Date</th><th>Client &amp; number</th><th>Event &amp; coverage</th><th>Location</th><th>Crew</th><th>Calendar</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="empty" id="eDays" hidden>No bookings yet. Make an invoice and it appears here, or add an older invoice below.</div>
+    </section>
+
+    <section class="block">
+      <h2>Bookings &amp; payments</h2>
+      <p class="sub">Advance, what has come in, and what is left. Open a booking to mark a payment or add travel.</p>
+      <div class="scroll"><table class="tb stack" id="tMoney">
+        <thead><tr><th>Client &amp; number</th><th>Dates</th><th>Output</th><th class="n">Total</th><th class="n">Advance</th><th class="n">Received</th><th class="n">Balance</th><th>Next payment</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="block sec" id="addSec">
+      <h2>Add an older invoice</h2>
+      <p class="sub">New invoices come in by themselves. For one made earlier, upload its PDF or paste its text.</p>
+      <label class="btn upl"><input type="file" id="file" accept="application/pdf,.pdf">Upload the invoice PDF</label>
+      <p class="or">or paste the invoice text</p>
+      <textarea id="raw" placeholder="Paste the invoice text here…" aria-label="Invoice text" style="min-height:130px"></textarea>
+      <button class="btn" type="button" id="read">Add to bookings</button>
+      <p class="msg" id="amsg" role="status"></p>
+    </section>
+  </div>
+
+  <p class="foot">Evermoon Weddings · Thrissur, Kerala</p>
+</div>
+
+<div class="drawer" id="drawer" hidden><div class="pane" id="pane" role="dialog" aria-modal="true" aria-label="Booking details"></div></div>
+<datalist id="crewNames"></datalist>
+
+<script src="../shared/kit.js"></script>
+<script src="../shared/book.js"></script>
+<script>
+{
+const { $, esc, inr, num } = EV;
+let B = [], CREW = [], view = "up", q = "", openId = null, loaded = false, autoSynced = false, confirmDel = false, paneMsg = ["", false];
+const today = BK.today();
+const clone = o => JSON.parse(JSON.stringify(o));
+const find = id => { const b = B.find(x => x.id === id); return b ? clone(b) : null; };
+const say = (t, bad) => { const m = $("gmsg"); m.className = "msg" + (bad ? " bad" : ""); m.textContent = t; };
+const plus = m => m.travelOpen ? " + travel" : "";
+const wa = p => { const d = String(p || "").replace(/\D/g, ""); return d.length >= 10 ? "https://wa.me/" + (d.length === 10 ? "91" + d : d) : ""; };
+const crewNames = () => [...new Set(["Adnan"].concat(CREW.map(c => c.name)).filter(Boolean))];
+const outSum = b => { const L = (b.deliverables || []).map(s => s.replace(/\s*\(.*?\)\s*/g, " ").trim()); return L.slice(0, 4).join(" · ") + (L.length > 4 ? " · +" + (L.length - 4) + " more" : ""); };
+
+const label = t => { const h = [...t.tHead.rows[0].cells].map(c => c.textContent); [...t.tBodies[0].rows].forEach(r => [...r.cells].forEach((c, i) => { c.dataset.l = h[i] || ""; })); };
+/* ---------- views ---------- */
+function visible(){
+  const s = q.trim().toLowerCase();
+  return B.filter(b => {
+    const last = BK.last(b) || "9999-12-31";
+    if (view === "up" && (last < today || b.stage === "Cancelled")) return false;
+    if (view === "past" && !(last < today)) return false;
+    return !s || [b.client, b.phone, b.location, b.no, b.occasion].join(" ").toLowerCase().includes(s);
+  });
+}
+function calState(b, d){
+  if (!d.date) return ["Date to confirm", ""];
+  if (!d.calId) return ["Not added yet", "wait"];
+  const t = BK.calText(b, d);
+  return d.calSig === JSON.stringify([t.title, t.desc, t.loc, d.date]) ? ["✓ In your calendar", "ok"] : ["Needs an update", "wait"];
+}
+function render(){
+  const act = B.filter(b => b.stage !== "Cancelled");
+  /* figures */
+  const ahead = [];
+  act.forEach(b => b.days.forEach(d => { if (d.date && d.date >= today) ahead.push({ b, d }); }));
+  ahead.sort((x, y) => x.d.date.localeCompare(y.d.date));
+  const nx = ahead[0];
+  $("fNext").textContent = nx ? BK.nice(nx.d.date).replace(/ \d{4}$/, "") : "—";
+  $("fNextW").textContent = nx ? nx.b.client + " · " + nx.d.name : "Nothing booked yet";
+  $("fDays").textContent = ahead.length;
+  $("fDaysW").textContent = ahead.length ? "across " + new Set(ahead.map(x => x.b.id)).size + " bookings" : " ";
+  const short = ahead.filter(x => BK.needCount(x.d.need) > (x.d.crew || []).length);
+  $("fCrew").textContent = short.length;
+  $("fCrewW").textContent = short.length ? "first: " + BK.nice(short[0].d.date).replace(/ \d{4}$/, "") : (ahead.length ? "every shoot is crewed" : " ");
+  let bal = 0, open = false; act.forEach(b => { const m = BK.money(b); bal += Math.max(0, m.bal); open = open || m.travelOpen; });
+  $("fBal").textContent = inr(bal) + (open ? " +" : "");
+  $("fBalW").textContent = open ? "plus travel still to add" : " ";
+
+  /* shoot days */
+  const vis = visible(), rows = [];
+  vis.forEach(b => b.days.forEach(d => rows.push({ b, d })));
+  rows.sort((x, y) => (x.d.date || "9999").localeCompare(y.d.date || "9999") || x.b.client.localeCompare(y.b.client));
+  $("tDays").tBodies[0].innerHTML = rows.map(({ b, d }) => {
+    const n = d.need || {}, need = BK.needCount(n), have = (d.crew || []).length, [ct, cc] = calState(b, d);
+    const cls = b.stage === "Cancelled" ? "cancel" : d.date && d.date < today ? "past" : d.date === today ? "today" : "";
+    return `<tr class="${cls}">
+      <td class="date"><b>${esc(d.date ? BK.nice(d.date) : "Date to confirm")}</b>${d.date ? "" : `<small>${esc(d.dateText || "")}</small>`}${d.date === today ? '<span class="tag2 gold">Today</span>' : ""}</td>
+      <td class="who"><b>${esc(b.client)}</b><small>${esc(b.phone || "No number")}</small></td>
+      <td>${esc(d.name)}<small>${esc(d.team.join(", ") || "Coverage to confirm")}</small></td>
+      <td>${esc(b.location || "—")}</td>
+      <td><div class="crewbox" data-b="${esc(b.id)}" data-d="${esc(d.k)}">
+        ${(d.crew || []).map((c, i) => `<span class="pill">${esc(c)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(c)}">×</button></span>`).join("")}
+        <input type="text" list="crewNames" placeholder="${have ? "Add more" : "Add crew"}" aria-label="Add crew for ${esc(b.client)}, ${esc(d.name)}" enterkeyhint="done">
+        ${need ? `<span class="need${have >= need ? " ok" : ""}">Needs ${esc(BK.needText(n))}</span>` : ""}
+      </div></td>
+      <td><span class="cal ${cc}">${esc(ct)}</span></td>
+    </tr>`;
+  }).join("");
+  $("eDays").hidden = rows.length > 0;
+  if (!rows.length) $("eDays").textContent = B.length ? "Nothing in this view. Try All." : "No bookings yet. Make an invoice and it appears here, or add an older invoice below.";
+
+  /* bookings & payments */
+  const bs = vis.slice().sort((x, y) => (BK.first(x) || "9999").localeCompare(BK.first(y) || "9999"));
+  $("tMoney").tBodies[0].innerHTML = bs.map(b => {
+    const m = BK.money(b), f = BK.first(b), l = BK.last(b);
+    const dates = f ? (f === l ? BK.nice(f) : BK.nice(f).replace(/ \d{4}$/, "") + " – " + BK.nice(l)) : (b.datesText || "Date to confirm");
+    const tag = b.stage === "Cancelled" ? '<span class="tag2 red">Cancelled</span>' : m.bal <= 0 && !m.travelOpen ? '<span class="tag2 gold">Paid in full</span>' : b.stage === "Done" ? '<span class="tag2">Done</span>' : "";
+    return `<tr class="${b.stage === "Cancelled" ? "cancel" : ""}">
+      <td class="who"><b>${esc(b.client)}</b><small>${esc(b.phone || "No number")} · ${esc(b.no || "No invoice no.")}</small>${tag}</td>
+      <td>${esc(dates)}<small>${esc(b.location || "")}</small></td>
+      <td class="out2">${esc(outSum(b) || "—")}</td>
+      <td class="n">${esc(inr(m.grand) + plus(m))}</td>
+      <td class="n">${m.adv ? esc(inr(m.adv)) : '<small>Not yet</small>'}</td>
+      <td class="n">${esc(inr(m.got))}</td>
+      <td class="n bal"><b>${esc(inr(m.bal))}</b>${m.travelOpen ? "<small>+ travel</small>" : ""}</td>
+      <td>${m.next ? `${esc(inr(m.next.due))}<small>${esc(m.next.when)}</small>` : "<small>Nothing due</small>"}</td>
+      <td><button class="small-btn" type="button" data-open="${esc(b.id)}">Open</button></td>
+    </tr>`;
+  }).join("");
+  label($("tDays")); label($("tMoney"));
+  if (openId) drawPane();
+}
+
+/* ---------- the booking panel ---------- */
+function drawPane(){
+  const b = B.find(x => x.id === openId); if (!b){ closePane(); return; }
+  const m = BK.money(b), steps = BK.steps(b.plan || BK.plan(b.total));
+  let cum = 0, first = true;
+  const stepRows = steps.map(s => { cum += s.a; const done = m.got >= cum, btn = !done && first; if (!done) first = false;
+    return `<li class="${done ? "done" : ""}"><span class="l">${esc(s.label)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc(s.when)}</small></span><span class="r">${esc(inr(s.a))} ${done ? '<span class="cal ok">✓ Received</span>' : btn ? `<button class="small-btn" type="button" data-step="${s.k}">Mark received</button>` : '<span class="cal">Due</span>'}</span></li>`; }).join("");
+  const paidRows = (b.paid || []).map((p, i) => `<li><span class="l">${esc(p.label)}${p.on ? ` <small style="color:var(--soft)">· ${esc(BK.nice(p.on))}</small>` : ""}</span><span class="r">${esc(inr(num(p.amt)))}<button class="x" type="button" data-unpay="${i}" aria-label="Remove this payment">×</button></span></li>`).join("");
+  const w = wa(b.phone);
+  $("pane").innerHTML = `
+    <button class="close" type="button" id="pClose">Close</button>
+    <p class="eyebrow" style="text-align:left;margin:0">${esc(b.no || "Booking")}</p>
+    <h3>${esc(b.client)}</h3>
+    <p class="meta2">${esc([b.occasion, b.datesText].filter(Boolean).join(" · "))}</p>
+    <dl class="facts">
+      <dt>Number</dt><dd>${b.phone ? esc(b.phone) + (w ? ` · <a href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>` : "") : "Not given"}</dd>
+      <dt>Location</dt><dd>${esc(b.location || "—")}</dd>
+      <dt>Stage</dt><dd><select id="pStage" aria-label="Stage">${["Booked", "Done", "Cancelled"].map(s => `<option${s === (b.stage || "Booked") ? " selected" : ""}>${s}</option>`).join("")}</select></dd>
+    </dl>
+    <h4>Coverage &amp; crew</h4>
+    <ul class="plist">${b.days.map(d => `<li><span class="l">${esc(d.date ? BK.nice(d.date) : "Date to confirm")} · ${esc(d.name)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc(d.team.join(", ") || "Coverage to confirm")}</small></span><span class="r" style="white-space:normal;text-align:right">${esc((d.crew || []).join(", ") || "Crew to add")}</span></li>`).join("")}</ul>
+    <h4>Output</h4>
+    <ul class="ulist">${(b.deliverables || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>
+    ${(b.complimentary || []).length ? `<p style="font-size:13.5px;color:var(--soft);margin:10px 0 0">Complimentary: ${esc(b.complimentary.join(" · "))}</p>` : ""}
+    <h4>Payments</h4>
+    <dl class="facts"><dt>Total</dt><dd>${esc(inr(m.grand) + plus(m))}${m.trav ? ` <small style="color:var(--soft)">(includes travel ${esc(inr(m.trav))})</small>` : ""}</dd><dt>Received</dt><dd>${esc(inr(m.got))}</dd><dt>Balance</dt><dd><b style="font-weight:500">${esc(inr(m.bal) + plus(m))}</b></dd></dl>
+    <ul class="plist" style="margin-top:12px">${stepRows}</ul>
+    ${b.travel && b.travel.perKm ? `<label class="f" style="margin:18px 0 0"><span>Travel: kilometres to charge (₹15 per km)</span><input type="number" inputmode="numeric" id="pKm" value="${esc(String(b.travel.km || ""))}" placeholder="Add after the event"></label>` : ""}
+    <p class="lbl" style="margin-top:18px">Payments recorded</p>
+    <ul class="plist">${paidRows || '<li><span class="l" style="color:var(--soft)">None yet</span></li>'}</ul>
+    <div class="addpay"><label class="f" style="margin:0"><span>Another payment</span><input type="text" id="pLabel" placeholder="e.g. Part of the event-day payment"></label><label class="f" style="margin:0"><span>Amount (₹)</span><input type="number" inputmode="numeric" id="pAmt"></label><button class="btn" type="button" id="pAdd">Add</button></div>
+    <h4>Notes</h4>
+    <textarea id="pNotes" rows="3" placeholder="Anything to remember for this booking">${esc(b.notes || "")}</textarea>
+    <div class="duo" style="margin-top:22px"><button class="btn" type="button" id="pSync">Update calendar</button><a class="btn ghost" href="../bill/index.html" style="margin-top:0">Final bill</a></div>
+    <p class="msg${paneMsg[1] ? " bad" : ""}" id="pmsg" role="status">${esc(paneMsg[0])}</p>
+    <p style="text-align:center;margin-top:20px"><button class="small-btn danger" type="button" id="pDel">Delete this booking</button></p>
+    ${confirmDel ? `<div class="confirm" role="alert">Delete ${esc(b.client)}'s booking and its ${b.days.filter(d => d.calId).length} calendar event(s)? This can't be undone.<div class="duo"><button class="btn" type="button" id="pDelYes">Delete</button><button class="btn ghost" type="button" id="pDelNo">Keep it</button></div></div>` : ""}`;
+}
+function openPane(id){ openId = id; confirmDel = false; paneMsg = ["", false]; $("drawer").hidden = false; drawPane(); document.body.style.overflow = "hidden"; const c = $("pClose"); if (c) c.focus(); }
+function closePane(){ openId = null; $("drawer").hidden = true; document.body.style.overflow = ""; }
+
+/* ---------- changes: save, then let the calendar follow ---------- */
+async function change(id, fn, quiet){
+  const b = find(id); if (!b) return;
+  fn(b);
+  try { await BK.save(b); } catch(e){ say(e && e.code === "quota_exceeded" ? "Storage is full. Delete old bookings, then try again." : "That change wasn't saved. Please try again.", true); return; }
+  const r = await BK.sync(b);
+  if (r.changed) await BK.save(b).catch(() => {});
+  const t = BK.calSays(r);
+  if (openId === id){ paneMsg = [t || "Saved. Your calendar is up to date.", !!t]; drawPane(); }
+  else if (!quiet) say(t || "Saved. Your calendar is up to date.", !!t);
+}
+function addCrew(box, name){
+  name = name.trim().replace(/\s+/g, " "); if (!name) return;
+  const known = crewNames().find(n => n.toLowerCase() === name.toLowerCase()); name = known || name.replace(/\b\w/g, c => c.toUpperCase());
+  change(box.dataset.b, b => { const d = b.days.find(x => x.k === box.dataset.d); if (d && !d.crew.some(c => c.toLowerCase() === name.toLowerCase())) d.crew.push(name); });
+}
+
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if (e.key === "Enter" && t.closest && t.closest(".crewbox") && t.tagName === "INPUT"){ e.preventDefault(); const v = t.value; t.value = ""; addCrew(t.closest(".crewbox"), v); }
+  if (e.key === "Escape" && openId) closePane();
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.closest && t.closest(".crewbox") && t.tagName === "INPUT" && t.value && crewNames().some(n => n.toLowerCase() === t.value.trim().toLowerCase())){ const v = t.value; t.value = ""; addCrew(t.closest(".crewbox"), v); }
+  if (t.name === "view"){ view = t.value; render(); }
+  if (t.id === "pStage") change(openId, b => { b.stage = t.value; });
+  if (t.id === "pKm") change(openId, b => { b.travel.km = num(t.value); });
+  if (t.id === "pNotes") change(openId, b => { b.notes = t.value; }, true);
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) { if (e.target === $("drawer")) closePane(); return; }
+  if (t.dataset.rm != null){ const box = t.closest(".crewbox"); change(box.dataset.b, b => { const d = b.days.find(x => x.k === box.dataset.d); if (d) d.crew.splice(+t.dataset.rm, 1); }); }
+  else if (t.dataset.open) openPane(t.dataset.open);
+  else if (t.id === "pClose") closePane();
+  else if (t.dataset.step) change(openId, b => {
+    const m = BK.money(b), steps = BK.steps(b.plan || BK.plan(b.total)); let cum = 0;
+    for (const s of steps){ cum += s.a; if (s.k === t.dataset.step){ const amt = Math.max(0, cum - m.got); if (amt) b.paid.push({ k:s.k, label:s.label + " (" + s.when + ")", amt, on:today }); break; } }
+  });
+  else if (t.dataset.unpay != null) change(openId, b => { b.paid.splice(+t.dataset.unpay, 1); });
+  else if (t.id === "pAdd"){ const a = num($("pAmt").value); if (!a){ $("pAmt").focus(); return; } const l = $("pLabel").value.trim() || "Payment"; change(openId, b => { b.paid.push({ k:"x", label:l, amt:a, on:today }); }); }
+  else if (t.id === "pSync") change(openId, b => { b.days.forEach(d => { d.calSig = ""; }); });
+  else if (t.id === "pDel"){ confirmDel = true; drawPane(); }
+  else if (t.id === "pDelNo"){ confirmDel = false; drawPane(); }
+  else if (t.id === "pDelYes") delBooking(openId);
+  else if (t.id === "syncAll") syncAll(true);
+});
+$("q").addEventListener("input", e => { q = e.target.value; render(); });
+
+async function delBooking(id){
+  const b = find(id); if (!b) return;
+  const r = await BK.unsync(b);
+  try { const db = await BK.db(); await db.doc("bookings/" + id).delete(); closePane(); say(b.client + "'s booking was deleted" + (r.ok ? ", with its calendar events." : ". Its calendar events may still be there: " + BK.calSays(r))); }
+  catch(e){ say("The booking wasn't deleted. Please try again.", true); }
+}
+async function syncAll(manual){
+  const todo = B.filter(b => b.days.some(d => { if (!d.date) return false; const [, c] = calState(b, d); return c !== "ok"; }));
+  if (!todo.length){ if (manual) say("Your calendar already has every shoot day."); return; }
+  say("Updating your calendar…");
+  for (const x of todo){
+    const b = clone(x), r = await BK.sync(b);
+    if (r.changed) await BK.save(b).catch(() => {});
+    if (!r.ok){ say(BK.calSays(r), true); return; }
+  }
+  say("Your calendar has every shoot day.");
+}
+
+/* ---------- add an older invoice ---------- */
+async function addInv(J, how){
+  const m = $("amsg"); m.className = "msg"; m.textContent = "Adding…";
+  try {
+    const { b, isNew, cal } = await BK.fromInvoiceAll(J);
+    m.textContent = (isNew ? "Added " : "Updated ") + b.client + " (" + b.no + ")" + (how ? ". " + how : ".") + (cal.ok ? " It's in your calendar." : " " + BK.calSays(cal));
+    $("raw").value = ""; view = "all"; document.querySelector('#view input[value="all"]').checked = true; render();
+  } catch(e){ m.className = "msg bad"; m.textContent = e && e.code === "no_db" ? "Bookings work when this studio is open in Claude." : "That invoice wasn't added. Please try again."; }
+}
+$("file").addEventListener("change", async () => {
+  const f = $("file").files[0]; if (!f) return; const m = $("amsg"); m.className = "msg"; m.textContent = "Reading the PDF…";
+  try {
+    const R = await EV.readPdfData(f);
+    if (R.kind === "invoice" && R.body) return addInv(R.body, "");
+    const text = await EV.pdfText(R.buf), J = EV.readInvoiceText(text) || EV.readInvoiceLoose(text);
+    if (J) return addInv(J, "Read from an older PDF, so check the details");
+    m.className = "msg bad"; m.textContent = "That PDF doesn't look like an Evermoon invoice.";
+  } catch(e){ m.className = "msg bad"; m.textContent = "That PDF couldn't be read. Paste the invoice text instead."; }
+  finally { $("file").value = ""; }
+});
+$("read").addEventListener("click", () => {
+  const raw = $("raw").value; const J = EV.readInvoiceText(raw), J2 = J ? null : EV.readInvoiceLoose(raw);
+  if (J || J2) return addInv(J || J2, J ? "" : "Read from older invoice text, so check the details");
+  const m = $("amsg"); m.className = "msg bad"; m.textContent = "Paste a whole Evermoon invoice (it starts with the ADZ number).";
+});
+
+/* ---------- start ---------- */
+(async () => {
+  const db = await BK.db();
+  if (!db){ $("away").hidden = false; $("app").hidden = true; return; }
+  const late = setTimeout(() => { if (!loaded) say("Bookings can't be reached yet. Check your connection; this page keeps trying.", true); }, 10000);
+  db.collection("bookings").onSnapshot(s => {
+    B = s.docs.map(d => Object.assign(clone(d.data()), { id:d.id })).filter(b => Array.isArray(b.days));
+    if (!s.metadata.fromCache){ loaded = true; clearTimeout(late); if ($("gmsg").textContent.startsWith("Bookings can't")) say(""); }
+    render();
+    if (loaded && !autoSynced){ autoSynced = true; syncAll(false); }
+  }, e => { clearTimeout(late); loaded = true; say(e && e.code === "revoked" ? "These bookings aren't available to you right now." : "Bookings couldn't be loaded. Reopen this page.", true); });
+  db.collection("crew").onSnapshot(s => {
+    CREW = s.docs.map(d => d.data()).filter(c => c && c.name);
+    $("crewNames").innerHTML = crewNames().map(n => `<option value="${esc(n)}">`).join("");
+  }, () => {});
+  render();
+})();
+}
+</script>
+</body>
+</html>
