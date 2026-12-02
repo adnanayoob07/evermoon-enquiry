@@ -139,20 +139,14 @@ BK.addInvoice = async function(I){
 };
 
 /* ---------- Google Calendar ---------- */
+/* calendar events stay clean: "Client · Event" as the title, three short lines inside */
 BK.calText = function(b, d){
-  const m = BK.money(b), plus = m.travelOpen ? " + travel" : "", sl = d.slots || [], open = BK.open(d);
-  const names = sl.filter(s => s.name).map(s => s.name), crew = sl.filter(s => s.name).map(s => s.name + (s.r !== "x" ? " (" + BK.ROLE[s.r].toLowerCase() + ")" : "")).join(", ");
-  const title = (b.stage === "Cancelled" ? "❌ CANCELLED – " : "") + "📸 " + b.client + " – " + d.name + " · Crew: " + (names.length ? names.join(", ") + (open ? " + " + open + " to find" : "") : "TBD");
-  const L = [
-    d.name + (b.occasion && b.occasion !== d.name ? " · " + b.occasion : ""),
-    "Coverage: " + (d.team.length ? d.team.join(", ") : "to confirm"),
-    "Crew: " + (crew || "to be added") + (open ? " · still to find: " + sl.filter(s => s.r !== "x" && !s.name).map(s => BK.ROLE[s.r].toLowerCase()).join(", ") : ""),
-    "Client: " + b.client + (b.phone ? " · " + b.phone : ""),
-    "Invoice: " + (b.no || "—") + " · Total " + inr(m.grand) + plus,
-    "Received: " + inr(m.got) + " · Balance: " + inr(m.bal) + plus,
-    m.next ? "Next payment: " + inr(m.next.due) + " " + m.next.when : "",
-    "", "Kept by Evermoon Studio · Bookings"
-  ].filter((x, i, a) => x || (i && a[i - 1]));
+  const m = BK.money(b), plus = m.travelOpen ? " + travel" : "", sl = (d.slots && d.slots.length) ? d.slots : BK.fixSlots(JSON.parse(JSON.stringify(d))).slots;
+  const ev = d.name.replace(/\b(Bride|Groom) side\b/g, "$1");
+  const title = (b.stage === "Cancelled" ? "Cancelled · " : "") + b.client + " · " + ev;
+  const crew = sl.filter(x => x.r !== "x" || x.name).map(x => (x.r === "x" ? "" : BK.ROLE[x.r] + ": ") + (x.name || "—")).join(" · ");
+  const money = m.bal <= 0 && !m.travelOpen ? "Paid in full" : "Balance " + inr(m.bal) + plus + (m.next ? " · " + (m.next.due !== m.bal ? inr(m.next.due) + " " : "") + m.next.when : "");
+  const L = [crew ? "Crew · " + crew : "", money, b.phone ? "Client · " + b.phone : ""].filter(Boolean);
   return { title, desc:L.join("\n"), loc:b.location || "" };
 };
 const pickId = p => {
