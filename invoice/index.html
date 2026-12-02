@@ -177,6 +177,8 @@ const TPL_CSS = `
 .pg .cols li{padding:.5mm 0 .5mm 3.4mm;position:relative;font-size:7.6pt;break-inside:avoid}
 .pg .cols li::before{content:"";position:absolute;left:0;top:2.1mm;width:1.3mm;height:1.3mm;border:1px solid #B08D57;transform:rotate(45deg)}
 .pg .cols .comp ul{columns:1}
+.pg .cols.solo{grid-template-columns:1fr}
+.pg .cols.solo ul{columns:3}
 .pg .cols .comp li::before{background:#B08D57}
 .pg .inv td.r{text-align:right;font-family:'Cardo',serif;font-size:10.5pt;color:#4E3626;white-space:nowrap}
 .pg .inv td.r.m{font-style:italic;color:#7C6E63;font-size:9.5pt}
@@ -228,9 +230,9 @@ function invoiceHtml(d){
     </table>
   </div>
 
-  <div class="cols">
+  <div class="cols${d.complimentary.some(x => String(x).trim()) ? "" : " solo"}">
     <div><span class="eyebrow" style="margin-bottom:1.5mm">What you receive</span><ul>${li(d.deliverables)}</ul></div>
-    <div class="comp"><span class="eyebrow" style="margin-bottom:1.5mm">Complimentary</span><ul>${li(d.complimentary)}</ul></div>
+    ${d.complimentary.some(x => String(x).trim()) ? `<div class="comp"><span class="eyebrow" style="margin-bottom:1.5mm">Complimentary</span><ul>${li(d.complimentary)}</ul></div>` : ""}
   </div>
 
   <div class="sec inv"><span class="eyebrow">Investment</span>
@@ -241,7 +243,7 @@ function invoiceHtml(d){
   </div>
 
   <div class="sec"><span class="eyebrow">Payment schedule</span>
-    <div class="sched">${d.sched.map(s => `<div${s.paid ? ' class="paid"' : ""}>${s.paid ? '<span class="st"><i class="ck"></i></span>' : ""}<div class="w">${esc(s.when)}</div><div class="a">${esc(s.amt)}</div><div class="n">${esc(s.note)}${s.paid ? " · received" : ""}</div></div>`).join("")}</div>
+    <div class="sched" style="grid-template-columns:repeat(${d.sched.length},1fr)">${d.sched.map(s => `<div${s.paid ? ' class="paid"' : ""}>${s.paid ? '<span class="st"><i class="ck"></i></span>' : ""}<div class="w">${esc(s.when)}</div><div class="a">${esc(s.amt)}</div><div class="n">${esc(s.note)}${s.paid ? " · received" : ""}</div></div>`).join("")}</div>
     <div class="paynote"><span>Pay by UPI · <b>adnananuz10@oksbi</b> · Adnan Ayoobi</span><span>Balance now <b>${esc(d.balance)}</b></span></div>
   </div>
 
@@ -318,6 +320,10 @@ function schedule(m){
   const adv = m.adv || Math.min(5000, m.total), rest = Math.max(0, m.total - adv);
   const s1 = Math.round(rest * 0.4 / 100) * 100, r2 = rest - s1, s2 = Math.round(r2 * 0.9 / 100) * 100, s3 = r2 - s2;
   const n = Math.max(0, STATUSES.indexOf(I.status));
+  if (I.eventday){ /* older invoices: the advance, then the full balance on the event day */
+    const r2 = [{ when:"To lock your dates", a:adv, note:"Advance", paid:n >= 1 }, { when:"On the event day", a:Math.max(0, m.total - adv), note:"Full balance" + (m.perKm ? ", plus travel" : ""), paid:n >= 3 }];
+    return { rows:r2, balance:r2.filter(r => !r.paid).reduce((x, r) => x + r.a, 0) };
+  }
   const rows = [
     { when:"To lock your dates", a:adv, note:"Advance", paid:n >= 1 },
     { when:"Before the event", a:s1, note:"40% of the balance", paid:n >= 2 },
@@ -534,6 +540,25 @@ $("dl").addEventListener("click", async () => {
   } catch(e){ m.className = "msg bad"; m.textContent = /secur|taint/i.test(String(e && (e.name + e.message))) ? "This browser can't make the PDF. Open this page on your Mac." : "The PDF wasn't made. Please try again."; }
   b.disabled = false; b.textContent = "Download PDF";
 });
+/* a booking becomes an invoice again, in the new template, with everything filled in */
+async function fromBooking(id){
+  const db = await BK.db(); if (!db){ bad("Invoices from Bookings work when this studio is open in Claude."); return; }
+  const b = await BK.get(id); if (!b){ bad("That booking wasn't found."); return; }
+  const m = BK.money(b), steps = BK.steps(b.plan || BK.plan(num(b.total))), ed = !!(b.plan && b.plan.kind === "eventday");
+  let cum = 0, n = 0; steps.forEach(s => { cum += s.a; if (m.got > 0 && m.got >= cum) n++; });
+  const idx = ed ? (m.got <= 0 ? 0 : m.got >= num(b.total) ? 4 : 1) : Math.min(4, n);
+  const compact = (b.days || []).length >= 3;
+  blankInvoice();
+  Object.assign(I, { client:b.client, event:b.occasion || "", dates:b.datesText || "", location:b.location || "", phone:b.phone || "", no:b.no || I.no, status:STATUSES[idx],
+    events:(b.days || []).map(d => ({ date:d.date ? d.dateText : "To be confirmed", name:d.name, lines:(d.team && d.team.length > 1) ? d.team.join("; ") : coverLines(d.need || { ph:1 }, compact) })),
+    deliverables:(b.deliverables || []).join("\n"), complimentary:(b.complimentary || []).join("\n"),
+    prices:[{ label:"Complete coverage — " + (b.occasion || "Events"), amt:String(num(b.items)) }],
+    travelMode:b.travel && b.travel.perKm ? "km" : "amt", travelAmt:b.travel && !b.travel.perKm && b.travel.amt ? String(b.travel.amt) : "",
+    discount:b.discount ? String(b.discount) : "", advance:String(num(b.plan && b.plan.adv)), eventday:ed });
+  openForm(); note("Made from " + b.client + "'s booking, in the new template. Check the date, then download it.");
+  $("goPdf").click();
+}
+if (/^#booking=/.test(location.hash)) fromBooking(decodeURIComponent(location.hash.slice(9)));
 if (location.hash === "#from-quote" && Q) { const u = $("useQ"); if (u) u.click(); }
 /* the next ADZ number follows your bookings, so your phone and Mac never give out the same one */
 (async () => { const db = await BK.db(); if (!db) return;

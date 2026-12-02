@@ -294,7 +294,7 @@ function render(){
       <td class="n">${esc(inr(m.got))}</td>
       <td class="n bal"><b>${esc(inr(m.bal))}</b>${m.travelOpen ? "<small>+ travel</small>" : ""}</td>
       <td>${m.next ? `${esc(inr(m.next.due))}<small>${esc(m.next.when)}</small>` : "<small>Nothing due</small>"}</td>
-      <td><button class="small-btn" type="button" data-open="${esc(b.id)}">Open</button></td>
+      <td style="white-space:nowrap"><button class="small-btn" type="button" data-open="${esc(b.id)}">Open</button> &nbsp; <a class="small-btn" href="../invoice/index.html#booking=${encodeURIComponent(b.id)}">Invoice</a></td>
     </tr>`;
   }).join("");
   label($("tDays")); label($("tMoney"));
@@ -334,7 +334,8 @@ function drawPane(){
     <div class="addpay"><label class="f" style="margin:0"><span>Another payment</span><input type="text" id="pLabel" placeholder="e.g. Part of the event-day payment"></label><label class="f" style="margin:0"><span>Amount (₹)</span><input type="number" inputmode="numeric" id="pAmt"></label><button class="btn" type="button" id="pAdd">Add</button></div>
     <h4>Notes</h4>
     <textarea id="pNotes" rows="3" placeholder="Anything to remember for this booking">${esc(b.notes || "")}</textarea>
-    <div class="duo" style="margin-top:22px"><button class="btn" type="button" id="pSync">Update calendar</button><a class="btn ghost" href="../bill/index.html" style="margin-top:0">Final bill</a></div>
+    <div class="duo" style="margin-top:22px"><a class="btn" href="../invoice/index.html#booking=${encodeURIComponent(b.id)}">Invoice</a><a class="btn ghost" href="../bill/index.html" style="margin-top:0">Final bill</a></div>
+    <p style="text-align:center;margin:16px 0 0"><button class="small-btn" type="button" id="pSync">Update calendar</button></p>
     <p class="msg${paneMsg[1] ? " bad" : ""}" id="pmsg" role="status">${esc(paneMsg[0])}</p>
     <p style="text-align:center;margin-top:20px"><button class="small-btn danger" type="button" id="pDel">Delete this booking</button></p>
     ${confirmDel ? `<div class="confirm" role="alert">Delete ${esc(b.client)}'s booking and its ${b.days.filter(d => d.calId).length} calendar event(s)? This can't be undone.<div class="duo"><button class="btn" type="button" id="pDelYes">Delete</button><button class="btn ghost" type="button" id="pDelNo">Keep it</button></div></div>` : ""}`;
