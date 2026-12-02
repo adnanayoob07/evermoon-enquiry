@@ -72,14 +72,45 @@ table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
 .empty{border:1px dashed var(--hair);padding:28px;text-align:center;color:var(--soft);font-size:15px}
 .away{border:1px solid var(--hair);background:var(--wash);padding:26px;text-align:center;margin:0 auto 30px;max-width:560px}
 .away a{color:var(--ink)}
-/* details panel */
-.drawer{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(22,21,20,.28)}
-.drawer .pane{width:min(560px,100%);height:100%;overflow-y:auto;background:#fff;padding:26px 26px 60px;box-shadow:-20px 0 60px -30px rgba(0,0,0,.4);animation:slide .35s var(--ease) both}
-@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.drawer .pane{animation:none}}
-.pane .close{all:unset;cursor:pointer;float:right;font-size:11px;letter-spacing:.3em;text-transform:uppercase;padding:8px 0 8px 12px}
-.pane h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:34px;line-height:1.1;margin:18px 0 4px}
-.pane .meta2{color:var(--soft);font-size:14px;margin:0 0 18px}
+/* cards: one per client */
+.mon{font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin:30px 0 12px;font-weight:400}
+.card{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border:1px solid var(--hair);background:#fff;padding:18px 20px 16px;margin:0 0 12px;transition:border-color .25s}
+.card:hover{border-color:var(--gold)}
+.card:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.card .c1{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.card .c1 b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:25px;line-height:1.15}
+.card .when{font-size:13.5px;color:#7d6235;letter-spacing:.03em}
+.card .c2{margin:3px 0 0;font-size:14px;color:var(--soft)}
+.card .c3{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:13.5px;color:var(--soft)}
+.card .need2{color:#8a5a1c}
+.card .ok2{color:#4d6b3c}
+.card.past{background:var(--wash)}
+.card.cancel{opacity:.55}
+/* a booking's folder */
+.back{all:unset;cursor:pointer;font-size:11px;letter-spacing:.3em;text-transform:uppercase;padding:8px 0;display:inline-block}
+.back:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.fold{max-width:760px;margin:0 auto}
+.pane h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(32px,5vw,42px);line-height:1.1;margin:6px 0 4px}
+.pane .meta2{color:var(--soft);font-size:14.5px;margin:0 0 10px}
+.who2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14.5px;margin:0}
+.who2 a{color:var(--ink)}
+.who2 select{font:inherit;font-size:14px;border:1px solid var(--hair);background:#fff;padding:5px 8px;color:var(--ink)}
+.tabs{display:flex;border-bottom:1px solid var(--hair);margin:22px 0 6px;overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:12px 18px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.tabs button:focus-visible{outline:1px solid var(--gold);outline-offset:-3px}
+.tabs .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c58a2b;margin-left:6px;vertical-align:middle}
+.day{border:1px solid var(--hair);padding:16px 18px 14px;margin:14px 0;background:#fff}
+.day .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+.day .dh b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:22px}
+.day .cov{color:var(--soft);font-size:13.5px;margin:2px 0 12px}
+.day .slots{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 14px}
+.day .need,.day .addx{grid-column:1/-1}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair);margin:16px 0 8px}
+.mini>div{padding:12px 14px;border-left:1px solid var(--hair)}
+.mini>div:first-child{border-left:0;padding-left:0}
+.mini span{display:block;font-size:12px;color:var(--soft)}
+.mini b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:26px;margin-top:2px}
 .pane h4{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:400;margin:26px 0 10px}
 .facts{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 14px;font-size:14.5px}
 .facts dt{color:var(--soft)}
@@ -118,9 +149,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
     <p class="tag">Bookings · private</p>
   </header>
 
+  <div id="listView">
   <p class="eyebrow">Every confirmed shoot</p>
   <h1 class="t">Bookings</h1>
-  <p class="lede">Each invoice lands here by itself. You add the crew; payments and your Google Calendar keep up.</p>
+  <p class="lede">One folder for each client. Open it to pick the crew, track payments and send confirmations.</p>
 
   <div class="away" id="away" hidden>
     <p style="margin:0 0 10px">Your bookings are kept inside your Evermoon Studio in Claude, so they are the same on your phone and your Mac.</p>
@@ -145,42 +177,27 @@ table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
     </div>
     <p class="msg" id="gmsg" role="status"></p>
 
-    <section class="block">
-      <div class="head2">
-        <div><h2>Shoot days</h2><p class="sub">One row for each event day, with a slot for every person the coverage needs. Pick your crew; your calendar updates by itself.</p></div>
-        <button class="small-btn" type="button" id="syncAll">Update calendar</button>
-      </div>
-      <div class="scroll"><table class="tb stack" id="tDays">
-        <thead><tr><th>Date</th><th>Client &amp; number</th><th>Event &amp; coverage</th><th>Location</th><th>Crew</th><th>Calendar</th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <div class="empty" id="eDays" hidden>No bookings yet. Make an invoice and it appears here, or add an older invoice below.</div>
-    </section>
+    <div id="cards"></div>
+    <div class="empty" id="eDays" hidden>No bookings yet. Make an invoice and it appears here, or add an older invoice below.</div>
+    <p style="text-align:center;margin:18px 0 0"><button class="small-btn" type="button" id="syncAll">Update calendar</button></p>
 
-    <section class="block">
-      <h2>Bookings &amp; payments</h2>
-      <p class="sub">Advance, what has come in, and what is left. Open a booking to mark a payment or add travel.</p>
-      <div class="scroll"><table class="tb stack" id="tMoney">
-        <thead><tr><th>Client &amp; number</th><th>Dates</th><th>Output</th><th class="n">Total</th><th class="n">Advance</th><th class="n">Received</th><th class="n">Balance</th><th>Next payment</th><th></th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-    </section>
-
-    <section class="block sec" id="addSec">
-      <h2>Add an older invoice</h2>
-      <p class="sub">New invoices come in by themselves. For one made earlier, upload its PDF or paste its text.</p>
+    <details class="block sec" id="addSec">
+      <summary class="small-btn" style="display:inline-block">Add an older invoice</summary>
+      <p class="sub" style="margin-top:14px">New invoices come in by themselves. For one made earlier, upload its PDF or paste its text.</p>
       <label class="btn upl"><input type="file" id="file" accept="application/pdf,.pdf">Upload the invoice PDF</label>
       <p class="or">or paste the invoice text</p>
       <textarea id="raw" placeholder="Paste the invoice text here…" aria-label="Invoice text" style="min-height:130px"></textarea>
       <button class="btn" type="button" id="read">Add to bookings</button>
       <p class="msg" id="amsg" role="status"></p>
-    </section>
+    </details>
   </div>
+  </div>
+
+  <div id="folder" hidden><div class="pane" id="pane" aria-label="Booking folder"></div></div>
 
   <p class="foot">Evermoon Weddings · Thrissur, Kerala</p>
 </div>
 
-<div class="drawer" id="drawer" hidden><div class="pane" id="pane" role="dialog" aria-modal="true" aria-label="Booking details"></div></div>
 <datalist id="crewNames"></datalist>
 
 <script src="../shared/kit.js"></script>
@@ -261,9 +278,15 @@ function calState(b, d){
   const t = BK.calText(b, d);
   return d.calSig === JSON.stringify([t.title, t.desc, t.loc, d.date]) ? ["✓ In your calendar", "ok"] : ["Needs an update", "wait"];
 }
+const dRange = (f, l) => {
+  if (!f) return "";
+  const a = BK.date(f), z = BK.date(l || f), m = x => EV.MON[x.getMonth()].slice(0, 3);
+  if (f === l) return BK.nice(f).replace(/ \d{4}$/, "");
+  return a.getMonth() === z.getMonth() ? a.getDate() + " – " + z.getDate() + " " + m(z) : a.getDate() + " " + m(a) + " – " + z.getDate() + " " + m(z);
+};
+const crewState = b => { let req = 0, open = 0; (b.days || []).forEach(d => { const sl = slotsOf(d).filter(x => x.r !== "x"); req += sl.length; open += sl.filter(x => !x.name).length; }); return { req, open }; };
 function render(){
   const act = B.filter(b => b.stage !== "Cancelled");
-  /* figures */
   const ahead = [];
   act.forEach(b => b.days.forEach(d => { if (d.date && d.date >= today) ahead.push({ b, d }); }));
   ahead.sort((x, y) => x.d.date.localeCompare(y.d.date));
@@ -279,93 +302,81 @@ function render(){
   $("fBal").textContent = inr(bal) + (open ? " +" : "");
   $("fBalW").textContent = pastBal ? inr(pastBal) + " of it from past shoots" : open ? "plus travel still to add" : " ";
 
-  /* shoot days */
-  const vis = visible(), rows = [];
-  vis.forEach(b => b.days.forEach(d => rows.push({ b, d })));
-  rows.sort((x, y) => (x.d.date || "9999").localeCompare(y.d.date || "9999") || x.b.client.localeCompare(y.b.client));
-  $("tDays").tBodies[0].innerHTML = rows.map(({ b, d }) => {
-    const [ct, cc] = calState(b, d);
-    const cls = b.stage === "Cancelled" ? "cancel" : d.date && d.date < today ? "past" : d.date === today ? "today" : "";
-    return `<tr class="${cls}">
-      <td class="date"><b>${esc(d.date ? BK.nice(d.date) : "Date to confirm")}</b>${d.date ? "" : `<small>${esc(d.dateText || "")}</small>`}${d.date === today ? '<span class="tag2 gold">Today</span>' : ""}</td>
-      <td class="who"><b>${esc(b.client)}</b><small>${esc(b.phone || "No number")}</small></td>
-      <td>${esc(d.name)}<small>${esc(d.team.join(", ") || "Coverage to confirm")}</small></td>
-      <td>${esc(b.location || "—")}</td>
-      <td>${slotBox(b, d)}</td>
-      <td><span class="cal ${cc}">${esc(ct)}</span></td>
-    </tr>`;
-  }).join("");
-  $("eDays").hidden = rows.length > 0;
-  if (!rows.length) $("eDays").textContent = B.length ? "Nothing in this view. Try All." : "No bookings yet. Make an invoice and it appears here, or add an older invoice below.";
-
-  /* bookings & payments */
-  const bs = vis.slice().sort((x, y) => (BK.first(x) || "9999").localeCompare(BK.first(y) || "9999"));
-  $("tMoney").tBodies[0].innerHTML = bs.map(b => {
-    const m = BK.money(b), f = BK.first(b), l = BK.last(b);
-    const dates = f ? (f === l ? BK.nice(f) : BK.nice(f).replace(/ \d{4}$/, "") + " – " + BK.nice(l)) : (b.datesText || "Date to confirm");
-    const tag = b.stage === "Cancelled" ? '<span class="tag2 red">Cancelled</span>' : m.bal <= 0 && !m.travelOpen ? '<span class="tag2 gold">Paid in full</span>' : b.stage === "Done" ? '<span class="tag2">Done</span>' : "";
-    return `<tr class="${b.stage === "Cancelled" ? "cancel" : ""}">
-      <td class="who"><b>${esc(b.client)}</b><small>${esc(b.phone || "No number")} · ${esc(b.no || "No invoice no.")}</small>${tag}</td>
-      <td>${esc(dates)}<small>${esc(b.location || "")}</small></td>
-      <td class="out2">${esc(outSum(b) || "—")}</td>
-      <td class="n">${esc(inr(m.grand) + plus(m))}</td>
-      <td class="n">${m.adv ? esc(inr(m.adv)) : '<small>Not yet</small>'}</td>
-      <td class="n">${esc(inr(m.got))}</td>
-      <td class="n bal"><b>${esc(inr(m.bal))}</b>${m.travelOpen ? "<small>+ travel</small>" : ""}</td>
-      <td>${m.next ? `${esc(inr(m.next.due))}<small>${esc(m.next.when)}</small>` : "<small>Nothing due</small>"}</td>
-      <td style="white-space:nowrap"><button class="small-btn" type="button" data-open="${esc(b.id)}">Open</button> &nbsp; <a class="small-btn" href="../invoice/index.html#booking=${encodeURIComponent(b.id)}">Invoice</a></td>
-    </tr>`;
-  }).join("");
-  label($("tDays")); label($("tMoney"));
+  /* one card for each client */
+  const vis = visible().sort((x, y) => (BK.first(x) || "9999").localeCompare(BK.first(y) || "9999"));
+  if (view === "past") vis.reverse();
+  let cur = "", out = "";
+  vis.forEach(b => {
+    const f = BK.first(b), l = BK.last(b), mk = f ? EV.MON[BK.date(f).getMonth()] + " " + BK.date(f).getFullYear() : "Date to confirm";
+    if (mk !== cur){ cur = mk; out += `<h2 class="mon">${esc(mk)}</h2>`; }
+    const m = BK.money(b), cs = crewState(b), past = (l || "9999") < today;
+    out += `<button type="button" class="card${past ? " past" : ""}${b.stage === "Cancelled" ? " cancel" : ""}" data-open="${esc(b.id)}">
+      <div class="c1"><b>${esc(b.client)}</b><span class="when">${esc(dRange(f, l) || b.datesText || "Date to confirm")}</span></div>
+      <p class="c2">${esc([b.occasion, b.location].filter(Boolean).join(" · "))}</p>
+      <div class="c3">${!past && cs.req ? (cs.open ? `<span class="need2">${cs.open} crew to find</span>` : '<span class="ok2">✓ Crew set</span>') : ""}<span>${b.stage === "Cancelled" ? "Cancelled" : m.bal <= 0 && !m.travelOpen ? "Paid in full" : "Balance " + esc(inr(m.bal)) + plus(m)}</span></div>
+    </button>`;
+  });
+  $("cards").innerHTML = out;
+  $("eDays").hidden = vis.length > 0;
+  if (!vis.length) $("eDays").textContent = B.length ? "Nothing in this view. Try All." : "No bookings yet. Make an invoice and it appears here, or add an older invoice below.";
   if (openId) drawPane();
 }
 
-/* ---------- the booking panel ---------- */
-function drawPane(){
-  const b = B.find(x => x.id === openId); if (!b){ closePane(); return; }
-  const m = BK.money(b), steps = BK.steps(b.plan || BK.plan(b.total));
-  let cum = 0, first = true;
+/* ---------- a booking's folder ---------- */
+let tab = "crew";
+const sm = t => `<small style="display:block;color:var(--soft);font-size:12.5px">${t}</small>`;
+function tabCrew(b){
+  return b.days.map(d => { const [ct, cc] = calState(b, d);
+    return `<div class="day"><div class="dh"><b>${esc(d.date ? BK.nice(d.date) : "Date to confirm")}</b><span class="cal ${cc}">${esc(ct)}</span></div>
+      <p class="cov">${esc(d.name)}${d.team.length ? " · " + esc(d.team.join(", ")) : ""}</p>${slotBox(b, d)}</div>`; }).join("") || '<p class="sub">No event days on this booking.</p>';
+}
+function tabPay(b, m){
+  const steps = BK.steps(b.plan || BK.plan(b.total)); let cum = 0, first = true;
   const stepRows = steps.map(s => { cum += s.a; const done = m.got >= cum, btn = !done && first; if (!done) first = false;
-    return `<li class="${done ? "done" : ""}"><span class="l">${esc(s.label)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc(s.when)}</small></span><span class="r">${esc(inr(s.a))} ${done ? '<span class="cal ok">✓ Received</span>' : btn ? `<button class="small-btn" type="button" data-step="${s.k}">Mark received</button>` : '<span class="cal">Due</span>'}</span></li>`; }).join("");
+    return `<li class="${done ? "done" : ""}"><span class="l">${esc(s.label)}${sm(esc(s.when))}</span><span class="r">${esc(inr(s.a))} ${done ? '<span class="cal ok">✓ Received</span>' : btn ? `<button class="small-btn" type="button" data-step="${s.k}">Mark received</button>` : '<span class="cal">Due</span>'}</span></li>`; }).join("");
   const paidRows = (b.paid || []).map((p, i) => `<li><span class="l">${esc(p.label)}${p.on ? ` <small style="color:var(--soft)">· ${esc(BK.nice(p.on))}</small>` : ""}</span><span class="r">${esc(inr(num(p.amt)))}<button class="x" type="button" data-unpay="${i}" aria-label="Remove this payment">×</button></span></li>`).join("");
-  const w = wa(b.phone);
-  $("pane").innerHTML = `
-    <button class="close" type="button" id="pClose">Close</button>
-    <p class="eyebrow" style="text-align:left;margin:0">${esc(b.no || "Booking")}</p>
-    <h3>${esc(b.client)}</h3>
-    <p class="meta2">${esc([b.occasion, b.datesText].filter(Boolean).join(" · "))}</p>
-    <dl class="facts">
-      <dt>Number</dt><dd>${b.phone ? esc(b.phone) + (w ? ` · <a href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>` : "") : "Not given"}</dd>
-      <dt>Location</dt><dd>${esc(b.location || "—")}</dd>
-      <dt>Stage</dt><dd><select id="pStage" aria-label="Stage">${["Booked", "Done", "Cancelled"].map(s => `<option${s === (b.stage || "Booked") ? " selected" : ""}>${s}</option>`).join("")}</select></dd>
-    </dl>
-    <h4>Coverage &amp; crew</h4>
-    <ul class="plist">${b.days.map(d => `<li><span class="l">${esc(d.date ? BK.nice(d.date) : "Date to confirm")} · ${esc(d.name)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc(d.team.join(", ") || "Coverage to confirm")}</small></span><span class="r" style="white-space:normal;text-align:right">${slotsOf(d).map(x => esc(BK.ROLE[x.r] + ": " + (x.name || "to find"))).join("<br>") || "No crew listed"}</span></li>`).join("")}</ul>
-    <h4>Confirm on WhatsApp</h4>
-    <ul class="plist">
-      <li><span class="l">${esc(b.client)}<small style="display:block;color:var(--soft);font-size:12.5px">Booking confirmed · dates, events, package, advance</small></span><span class="r"><a class="small-btn" href="${esc(waTo(b.phone, clientMsg(b)))}" target="_blank" rel="noopener">Send</a></span></li>
-      ${[...crewJobs(b)].map(([n, jobs]) => { const c = CREW.find(x => x.name === n); return `<li><span class="l">${esc(n)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc([...new Set(jobs.map(j => j.r === "x" ? "Crew" : BK.ROLE[j.r]))].join(" & "))} · ${jobs.length} day${jobs.length > 1 ? "s" : ""}${c && wa(c.phone) ? "" : " · no number, pick the contact in WhatsApp"}</small></span><span class="r"><input type="number" inputmode="numeric" class="payin" data-pay="${esc(n)}" value="${crewAmt(b, n) || ""}" placeholder="₹ amount" aria-label="Amount for ${esc(n)}"><a class="small-btn" href="${esc(waTo(c && c.phone, crewMsg(b, n, jobs)))}" target="_blank" rel="noopener">Send</a></span></li>`; }).join("")}
-    </ul>
-    <h4>Output</h4>
-    <ul class="ulist">${(b.deliverables || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>
-    ${(b.complimentary || []).length ? `<p style="font-size:13.5px;color:var(--soft);margin:10px 0 0">Complimentary: ${esc(b.complimentary.join(" · "))}</p>` : ""}
-    <h4>Payments</h4>
-    <dl class="facts"><dt>Total</dt><dd>${esc(inr(m.grand) + plus(m))}${m.trav ? ` <small style="color:var(--soft)">(includes travel ${esc(inr(m.trav))})</small>` : ""}</dd><dt>Received</dt><dd>${esc(inr(m.got))}</dd><dt>Balance</dt><dd><b style="font-weight:500">${esc(inr(m.bal) + plus(m))}</b></dd></dl>
+  return `<div class="mini"><div><span>Total</span><b>${esc(inr(m.grand))}</b>${m.trav ? sm("includes travel " + esc(inr(m.trav))) : m.travelOpen ? sm("+ travel") : ""}</div><div><span>Received</span><b>${esc(inr(m.got))}</b></div><div><span>Balance</span><b>${esc(inr(m.bal))}</b>${m.travelOpen ? sm("+ travel") : ""}</div></div>
     <ul class="plist" style="margin-top:12px">${stepRows}</ul>
     ${b.travel && b.travel.perKm ? `<label class="f" style="margin:18px 0 0"><span>Travel: kilometres to charge (₹15 per km)</span><input type="number" inputmode="numeric" id="pKm" value="${esc(String(b.travel.km || ""))}" placeholder="Add after the event"></label>` : ""}
-    <p class="lbl" style="margin-top:18px">Payments recorded</p>
+    <h4>Payments recorded</h4>
     <ul class="plist">${paidRows || '<li><span class="l" style="color:var(--soft)">None yet</span></li>'}</ul>
-    <div class="addpay"><label class="f" style="margin:0"><span>Another payment</span><input type="text" id="pLabel" placeholder="e.g. Part of the event-day payment"></label><label class="f" style="margin:0"><span>Amount (₹)</span><input type="number" inputmode="numeric" id="pAmt"></label><button class="btn" type="button" id="pAdd">Add</button></div>
+    <div class="addpay"><label class="f" style="margin:0"><span>Another payment</span><input type="text" id="pLabel" placeholder="e.g. Part of the event-day payment"></label><label class="f" style="margin:0"><span>Amount (₹)</span><input type="number" inputmode="numeric" id="pAmt"></label><button class="btn" type="button" id="pAdd">Add</button></div>`;
+}
+function tabMsg(b){
+  return `<p class="sub" style="margin:14px 0 4px">Each button opens WhatsApp with the message ready. You press send.</p>
+    <ul class="plist">
+      <li><span class="l">${esc(b.client)}${sm("Booking confirmed: dates, events, package, advance")}</span><span class="r"><a class="small-btn" href="${esc(waTo(b.phone, clientMsg(b)))}" target="_blank" rel="noopener">Send</a></span></li>
+      ${[...crewJobs(b)].map(([n, jobs]) => { const c = CREW.find(x => x.name === n); return `<li><span class="l">${esc(n)}${sm(esc([...new Set(jobs.map(j => j.r === "x" ? "Crew" : BK.ROLE[j.r]))].join(" & ")) + " · " + jobs.length + " day" + (jobs.length > 1 ? "s" : "") + (c && wa(c.phone) ? "" : " · no number, pick the contact in WhatsApp"))}</span><span class="r"><input type="number" inputmode="numeric" class="payin" data-pay="${esc(n)}" value="${crewAmt(b, n) || ""}" placeholder="₹ amount" aria-label="Amount for ${esc(n)}"><a class="small-btn" href="${esc(waTo(c && c.phone, crewMsg(b, n, jobs)))}" target="_blank" rel="noopener">Send</a></span></li>`; }).join("")}
+    </ul>${crewJobs(b).size ? "" : '<p class="sub" style="margin-top:10px">Pick the crew first, then each person gets a message here.</p>'}`;
+}
+function tabInfo(b){
+  return `<h4>Documents</h4>
+    <div class="duo"><a class="btn" href="../invoice/index.html#booking=${encodeURIComponent(b.id)}">Invoice</a><a class="btn ghost" href="../bill/index.html" style="margin-top:0">Final bill</a></div>
+    <h4>What they receive</h4>
+    <ul class="ulist">${(b.deliverables || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>
+    ${(b.complimentary || []).length ? `<p style="font-size:13.5px;color:var(--soft);margin:10px 0 0">Complimentary: ${esc(b.complimentary.join(" · "))}</p>` : ""}
     <h4>Notes</h4>
-    <textarea id="pNotes" rows="3" placeholder="Anything to remember for this booking">${esc(b.notes || "")}</textarea>
-    <div class="duo" style="margin-top:22px"><a class="btn" href="../invoice/index.html#booking=${encodeURIComponent(b.id)}">Invoice</a><a class="btn ghost" href="../bill/index.html" style="margin-top:0">Final bill</a></div>
-    <p style="text-align:center;margin:16px 0 0"><button class="small-btn" type="button" id="pSync">Update calendar</button></p>
-    <p class="msg${paneMsg[1] ? " bad" : ""}" id="pmsg" role="status">${esc(paneMsg[0])}</p>
-    <p style="text-align:center;margin-top:20px"><button class="small-btn danger" type="button" id="pDel">Delete this booking</button></p>
+    <textarea id="pNotes" rows="4" placeholder="Anything to remember for this booking">${esc(b.notes || "")}</textarea>
+    <p style="text-align:center;margin:22px 0 0"><button class="small-btn" type="button" id="pSync">Update calendar</button> &nbsp; <button class="small-btn danger" type="button" id="pDel">Delete this booking</button></p>
     ${confirmDel ? `<div class="confirm" role="alert">Delete ${esc(b.client)}'s booking and its ${b.days.filter(d => d.calId).length} calendar event(s)? This can't be undone.<div class="duo"><button class="btn" type="button" id="pDelYes">Delete</button><button class="btn ghost" type="button" id="pDelNo">Keep it</button></div></div>` : ""}`;
 }
-function openPane(id){ openId = id; confirmDel = false; paneMsg = ["", false]; $("drawer").hidden = false; drawPane(); document.body.style.overflow = "hidden"; const c = $("pClose"); if (c) c.focus(); }
-function closePane(){ openId = null; $("drawer").hidden = true; document.body.style.overflow = ""; }
+function drawPane(){
+  const b = B.find(x => x.id === openId); if (!b){ closePane(); return; }
+  const m = BK.money(b), w = wa(b.phone), cs = crewState(b);
+  const T = [["crew", "Crew"], ["pay", "Payments"], ["msg", "Messages"], ["info", "Details"]];
+  $("pane").innerHTML = `<div class="fold">
+    <button class="back" type="button" id="pClose">← All bookings</button>
+    <p class="eyebrow" style="text-align:left;margin:8px 0 0">${esc(b.no || "Booking")}</p>
+    <h3>${esc(b.client)}</h3>
+    <p class="meta2">${esc([b.occasion, b.datesText, b.location].filter(Boolean).join(" · "))}</p>
+    <p class="who2"><span>${b.phone ? esc(b.phone) + (w ? ` · <a href="${esc(w)}" target="_blank" rel="noopener">WhatsApp</a>` : "") : "No number saved"}</span><select id="pStage" aria-label="Stage">${["Booked", "Done", "Cancelled"].map(s => `<option${s === (b.stage || "Booked") ? " selected" : ""}>${s}</option>`).join("")}</select></p>
+    <div class="tabs" role="tablist">${T.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${l}${k === "crew" && cs.open ? '<i class="dot" title="Crew still to find"></i>' : ""}</button>`).join("")}</div>
+    <div class="tabbody">${tab === "pay" ? tabPay(b, m) : tab === "msg" ? tabMsg(b) : tab === "info" ? tabInfo(b) : tabCrew(b)}</div>
+    <p class="msg${paneMsg[1] ? " bad" : ""}" id="pmsg" role="status">${esc(paneMsg[0])}</p>
+  </div>`;
+}
+function openPane(id){ openId = id; tab = "crew"; confirmDel = false; paneMsg = ["", false]; $("listView").hidden = true; $("folder").hidden = false; drawPane(); window.scrollTo(0, 0); }
+function closePane(){ openId = null; $("folder").hidden = true; $("listView").hidden = false; }
 
 /* ---------- changes: save, then let the calendar follow ---------- */
 async function change(id, fn, quiet){
@@ -399,9 +410,10 @@ document.addEventListener("change", e => {
   if (t.id === "pNotes") change(openId, b => { b.notes = t.value; }, true);
 });
 document.addEventListener("click", e => {
-  const t = e.target.closest("button"); if (!t) { if (e.target === $("drawer")) closePane(); return; }
+  const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.addx){ const box = t.closest(".slots"); change(box.dataset.b, b => { const d = b.days.find(x => x.k === box.dataset.d); if (d){ d.slots = slotsOf(d); d.slots.push({ r:"x", name:"" }); } }, true); }
   else if (t.dataset.open) openPane(t.dataset.open);
+  else if (t.dataset.tab){ tab = t.dataset.tab; drawPane(); }
   else if (t.id === "pClose") closePane();
   else if (t.dataset.step) change(openId, b => {
     const m = BK.money(b), steps = BK.steps(b.plan || BK.plan(b.total)); let cum = 0;
