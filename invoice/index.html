@@ -10,9 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
-@font-face{font-family:'EvFree';src:url(fonts/fs-400.woff) format('woff');font-weight:400;font-style:normal}
-@font-face{font-family:'EvFree';src:url(fonts/fs-400i.woff) format('woff');font-weight:400;font-style:italic}
-@font-face{font-family:'EvFree';src:url(fonts/fs-700.woff) format('woff');font-weight:700;font-style:normal}
+@font-face{font-family:'Cardo';src:url(fonts/cardo-400.woff) format('woff');font-weight:400;font-style:normal}
+@font-face{font-family:'Cardo';src:url(fonts/cardo-400i.woff) format('woff');font-weight:400;font-style:italic}
+@font-face{font-family:'Cardo';src:url(fonts/mont-400.woff) format('woff');unicode-range:U+20B9}
+@font-face{font-family:'Montserrat';src:url(fonts/mont-400.woff) format('woff');font-weight:400}
+@font-face{font-family:'Montserrat';src:url(fonts/mont-600.woff) format('woff');font-weight:600}
 .lines{min-height:96px;font-size:15px;line-height:1.55}
 .from{border:1px solid var(--hair);padding:18px 20px;margin:0 0 26px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .from b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:22px;display:block}
@@ -93,7 +95,7 @@
         <label class="f"><span>Discount (₹, optional)</span><input type="text" inputmode="numeric" data-i="discount" id="i-discount"></label>
         <label class="f"><span>Advance paid (₹)</span><input type="text" inputmode="numeric" data-i="advance" id="i-advance"></label>
         <label class="f"><span>Paid by</span><input type="text" data-i="mode" id="i-mode"></label>
-        <label class="f"><span>Balance due</span><input type="text" data-i="due" id="i-due"></label>
+
       </div>
       <div id="sums"></div>
     </div>
@@ -140,110 +142,122 @@ const { $, esc, inr, num, store } = EV;
 
 /* ---------- the Evermoon invoice template (measured from ADZ-0796) ---------- */
 const TPL_CSS = `
-.pg{position:relative;width:210mm;height:297mm;overflow:hidden;background:#FBF8F3;color:#2B2927;font-family:'EvFree',serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{position:relative;width:210mm;height:297mm;overflow:hidden;background:#FBF8F4;color:#2E2621;font-family:'Montserrat',sans-serif;font-size:8.6pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg *{box-sizing:border-box;margin:0;padding:0}
-.pg .hd{position:absolute;left:0;top:0;width:100%;height:117.9pt;background:#EFE7DC {{HEADER}} center/cover no-repeat;border-bottom:.6pt solid #A98650}
-.pg .hd .b{position:absolute;left:0;right:0;top:39.6pt;text-align:center;font-size:23pt;line-height:1;letter-spacing:.17em;padding-left:.17em;color:#5A2E2B;white-space:nowrap}
-.pg .hd .t{position:absolute;left:0;right:0;top:67.7pt;text-align:center;font-style:italic;font-size:12pt;line-height:1;letter-spacing:.02em;color:#5A2E2B}
-.pg .hd .l,.pg .hd .r{position:absolute;top:97.6pt;font-size:9.3pt;line-height:1;letter-spacing:.07em;color:#5A2E2B}
-.pg .hd .l{left:47.7pt}.pg .hd .r{right:47.7pt}
-.pg .info{position:absolute;top:132.6pt;left:47.7pt;right:47.7pt;display:grid;grid-template-columns:296.8pt 1fr;align-items:start}
-.pg .info dl{display:grid;grid-template-columns:61.8pt 1fr;row-gap:2.6pt}
-.pg .info dl.r{grid-template-columns:74.9pt 1fr}
-.pg .info dt{font-size:8.6pt;line-height:12.2pt;color:#6B655E;letter-spacing:.05em}
-.pg .info dd{font-size:12.2pt;line-height:12.2pt;color:#2E2C2A}
-.pg .body{position:absolute;top:206.2pt;left:47.7pt;right:47.7pt}
-.pg .rule{border-top:.75pt solid #D9CBB4}
-.pg .two{display:grid;grid-template-columns:268pt 1fr}
-.pg .lbl{font-size:7.6pt;line-height:1;letter-spacing:.3em;color:#A98650;text-transform:uppercase;white-space:nowrap}
-.pg .eh{font-weight:700;font-size:10.2pt;line-height:1;color:#2B2927;margin-top:10.3pt}
-.pg .eh.more{margin-top:7.2pt}
-.pg ul{list-style:none}
-.pg .bl li{position:relative;padding-left:10.3pt;font-size:10pt;line-height:12.9pt}
-.pg .bl li::before{content:"";position:absolute;left:.8pt;top:6.15pt;width:2.2pt;height:2.2pt;border-radius:50%;background:#A98650}
-.pg .cov .bl{margin-top:2.65pt}
-.pg .comp{margin-top:13.65pt}
-.pg .comp .bl{margin-top:6.45pt}
-.pg .dlv .bl{margin-top:8.65pt}
-.pg .dlv .bl li{line-height:13.5pt}
-.pg .dlv .bl li::before{top:6.45pt}
-.pg .tlh{margin-top:11.45pt}
-.pg .tl{display:grid;grid-template-columns:85.7pt 1fr;font-size:10pt;line-height:13.5pt;margin-top:8.75pt}
-.pg .tl dt{color:#6B655E}
-.pg .r2{margin-top:14.25pt}
-.pg .pl{display:flex;justify-content:space-between;padding:0 14.1pt;margin-top:13.75pt}
-.pg .pt{margin-top:9.5pt}
-.pg .pr{border-top:.75pt solid #D9CBB4;height:22.3pt;display:flex;justify-content:space-between;align-items:center;padding:0 14.1pt}
-.pg .pr span{font-size:11.6pt}
-.pg .pr b{font-weight:400;font-size:12.2pt;white-space:nowrap}
-.pg .pr b.m{font-style:italic;color:#6B655E}
-.pg .tot{height:27.1pt;background:#5E5750;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 14.1pt;border-top:.75pt solid #D9CBB4}
-.pg .tot span{font-weight:700;font-size:10pt;letter-spacing:.25em}
-.pg .tot b{font-weight:700;font-size:16pt;white-space:nowrap}
-.pg .payh{margin-top:15.8pt}
-.pg .pd{display:grid;grid-template-columns:86.3pt 1fr;font-size:10.4pt;line-height:13.7pt;margin-top:7.85pt;width:258pt}
-.pg .pd dt{color:#6B655E}
-.pg .pd dd{font-size:10.8pt}
-.pg .ad{margin-top:7.85pt;font-size:10.4pt;line-height:13.7pt}
-.pg .ad div{display:flex;justify-content:space-between}
-.pg .ad i{font-style:normal;color:#6B655E}
-.pg .r3{margin-top:17.85pt}
-.pg .tnh{margin-top:8.65pt}
-.pg .tn .bl{margin-top:6.45pt}
-.pg .tn .bl li{font-size:9.8pt}
-.pg .tn .bl li::before{top:6pt}
-.pg .r4{margin-top:17.15pt}
-.pg .poh{margin-top:4.75pt}
-.pg .po .bl{margin-top:3.2pt}
-.pg .po .bl li{font-size:8pt;line-height:10.2pt;color:#6B655E;padding-left:10.3pt}
-.pg .po .bl li::before{top:4.3pt;width:1.8pt;height:1.8pt}
-.pg .ty{margin-top:10.3pt;text-align:center;font-style:italic;font-size:13.6pt;line-height:1;color:#A98650}
-.pg .ft{position:absolute;left:0;right:0;bottom:0;height:28.3pt;background:#5E5750;color:#fff;text-align:center;font-size:7.4pt;line-height:1;letter-spacing:.3em;padding-top:12.4pt}
+.pg .serif{font-family:'Cardo',serif}
+.pg .brand{font-family:'Cardo',serif;letter-spacing:.42em;font-size:16pt;color:#2E2621}
+.pg .brand-sub{font-family:'Cardo',serif;letter-spacing:.5em;font-size:7.5pt;color:#7C6E63;text-transform:uppercase;margin-top:1.3mm}
+.pg .eyebrow{font-size:6.6pt;letter-spacing:.32em;text-transform:uppercase;color:#B08D57;font-weight:600;display:block}
+.pg .head{display:grid;grid-template-columns:1fr 60mm;gap:9mm;padding:8mm 14mm 0}
+.pg .doc{margin-top:3.5mm}
+.pg .t{font-family:'Cardo',serif;font-size:26pt;color:#4E3626;line-height:1}
+.pg .m{font-size:7pt;color:#7C6E63;margin-top:2mm;line-height:1.7}
+.pg .m b{color:#2E2621;font-weight:600}
+.pg .pill{display:inline-block;margin-left:1.5mm;padding:.2mm 2mm;border:1px solid #B08D57;color:#4E3626;font-size:6.4pt;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.pg .for{margin-top:3.5mm}
+.pg .names{font-family:'Cardo',serif;font-size:20pt;color:#4E3626;line-height:1.15;margin-top:1mm}
+.pg .facts{margin-top:3mm;border-top:1px solid #E2D6C4}
+.pg .facts>div{display:grid;grid-template-columns:24mm 1fr;padding:1.3mm 0;border-bottom:1px solid #E2D6C4;font-size:8pt}
+.pg .facts .k{font-size:6pt;letter-spacing:.22em;text-transform:uppercase;color:#B08D57;font-weight:600;padding-top:.5mm}
+.pg .frame{position:relative;height:62mm}
+.pg .frame::before{content:"";position:absolute;inset:3.5mm -3.5mm -3.5mm 3.5mm;border:1px solid #B08D57}
+.pg .frame .img{position:absolute;inset:0;background:{{PHOTO}} center 30%/cover}
+.pg .sec{padding:3.2mm 14mm 0}
+.pg .sec>.eyebrow{margin-bottom:1.5mm}
+.pg table{width:100%;border-collapse:collapse}
+.pg th{text-align:left;font-size:6pt;letter-spacing:.2em;text-transform:uppercase;color:#7C6E63;font-weight:600;padding:0 0 1.2mm;border-bottom:1px solid #E4D3B4}
+.pg td{padding:1mm 0;border-bottom:1px solid #E2D6C4;font-size:8pt;vertical-align:top}
+.pg td.d{font-weight:600;color:#4E3626;white-space:nowrap;width:30mm}
+.pg td.e{width:38mm}
+.pg td small{display:block;color:#7C6E63;font-size:6.7pt}
+.pg .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:8mm;padding:3.2mm 14mm 0}
+.pg .cols ul{list-style:none;columns:2;column-gap:5mm}
+.pg .cols li{padding:.5mm 0 .5mm 3.4mm;position:relative;font-size:7.6pt;break-inside:avoid}
+.pg .cols li::before{content:"";position:absolute;left:0;top:2.1mm;width:1.3mm;height:1.3mm;border:1px solid #B08D57;transform:rotate(45deg)}
+.pg .cols .comp ul{columns:1}
+.pg .cols .comp li::before{background:#B08D57}
+.pg .inv td.r{text-align:right;font-family:'Cardo',serif;font-size:10.5pt;color:#4E3626;white-space:nowrap}
+.pg .inv td.r.m{font-style:italic;color:#7C6E63;font-size:9.5pt}
+.pg .inv tr.total td{border-bottom:none;border-top:1.5px solid #B08D57;padding-top:2mm}
+.pg .inv tr.total td:first-child{font-size:7pt;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#4E3626}
+.pg .inv tr.total td.r{font-size:17pt}
+.pg .sched{display:grid;grid-template-columns:repeat(4,1fr);gap:2.4mm;margin-top:1.6mm}
+.pg .sched>div{background:#F7F2EB;padding:2.4mm 3mm 2.2mm;position:relative}
+.pg .sched>div.paid{background:#FBF8F4;border:1px solid #E4D3B4}
+.pg .sched .w{font-size:6pt;letter-spacing:.2em;text-transform:uppercase;color:#B08D57;font-weight:600}
+.pg .sched .a{font-family:'Cardo',serif;font-size:13pt;color:#4E3626;line-height:1.2;margin-top:.8mm;white-space:nowrap}
+.pg .sched .n{font-size:6.6pt;color:#7C6E63;line-height:1.35;margin-top:.4mm}
+.pg .sched .st{position:absolute;right:2.4mm;top:2.2mm;width:3.6mm;height:3.6mm;border-radius:50%;background:#B08D57}
+.pg .sched .ck{position:absolute;left:1.25mm;top:.6mm;width:.95mm;height:1.8mm;border:solid #fff;border-width:0 .32mm .32mm 0;transform:rotate(45deg)}
+.pg .paynote{display:flex;justify-content:space-between;gap:4mm;font-size:7.2pt;color:#7C6E63;margin-top:1.8mm}
+.pg .paynote b{color:#4E3626;font-weight:600}
+.pg .upsell{margin:3mm 14mm 0;border:1px dashed #B08D57;padding:2.2mm 4mm;display:flex;justify-content:space-between;align-items:center;font-size:7.6pt}
+.pg .upsell i{font-family:'Cardo',serif;font-style:normal;font-size:10pt;color:#4E3626}
+.pg .upsell b{font-size:7pt;color:#7C6E63;font-weight:400;margin-left:4mm}
+.pg .terms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6mm;padding:3.2mm 14mm 0}
+.pg .terms .eyebrow{margin-bottom:1mm}
+.pg .terms p{font-size:6.7pt;color:#7C6E63;padding:.3mm 0 .3mm 2.6mm;position:relative;line-height:1.4}
+.pg .terms p::before{content:"·";position:absolute;left:0;color:#B08D57;font-weight:700}
+.pg .terms p b{color:#4E3626;font-weight:600}
+.pg .ty{text-align:center;font-family:'Cardo',serif;font-style:italic;font-size:11pt;color:#4E3626;padding-top:3.4mm}
+.pg .foot{position:absolute;left:0;right:0;bottom:0;height:12mm;background:#CFC4B8;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14mm;font-size:6.8pt;letter-spacing:.22em;text-transform:uppercase}
 `;
 function li(L){ return L.filter(x => String(x).trim()).map(x => `<li>${esc(x)}</li>`).join(""); }
 function invoiceHtml(d){
   return `<div class="pg">
-  <div class="hd"><div class="b">EVERMOON WEDDINGS</div><div class="t">Wedding Films &amp; Stories</div><div class="l">@evermoon.weddings</div><div class="r">+91 9562259950</div></div>
-  <div class="info">
-    <dl><dt>Client</dt><dd>${esc(d.client)}</dd><dt>Event</dt><dd>${esc(d.event)}</dd><dt>Date(s)</dt><dd>${esc(d.dates)}</dd><dt>Location</dt><dd>${esc(d.location)}</dd></dl>
-    <dl class="r"><dt>Invoice No</dt><dd>${esc(d.no)}</dd><dt>Invoice Date</dt><dd>${esc(d.date)}</dd><dt>Status</dt><dd>${esc(d.status)}</dd></dl>
-  </div>
-  <div class="body">
-    <div class="rule"></div>
-    <div class="two" style="margin-top:15.05pt">
-      <div class="cov"><div class="lbl">Coverage details</div>
-        ${d.events.map((e, i) => `<div class="eh${i ? " more" : ""}">${esc(e.head)}</div><ul class="bl">${li(e.lines)}</ul>`).join("")}
-        ${d.complimentary.length ? `<div class="comp"><div class="lbl">Complimentary</div><ul class="bl">${li(d.complimentary)}</ul></div>` : ""}
-      </div>
-      <div class="dlv"><div class="lbl">Deliverables</div><ul class="bl">${li(d.deliverables)}</ul>
-        <div class="lbl tlh">Delivery timeline</div>
-        <dl class="tl"><dt>Preview</dt><dd>Same day</dd><dt>Photos</dt><dd>Within 48 hours</dd><dt>Reels</dt><dd>0–3 weeks</dd><dt>Highlight film</dt><dd>1–5 weeks</dd></dl>
+  <div class="head">
+    <div>
+      <div class="brand">EVERMOON</div><div class="brand-sub">Weddings · Films &amp; Stories</div>
+      <div class="doc"><div class="t">Invoice</div>
+        <div class="m">No. <b>${esc(d.no)}</b> &nbsp;·&nbsp; Date <b>${esc(d.date)}</b><span class="pill">${esc(d.status)}</span></div></div>
+      <div class="for"><span class="eyebrow">Billed to</span><div class="names">${esc(d.client)}</div></div>
+      <div class="facts">
+        <div><span class="k">Event</span><span>${esc(d.event)}</span></div>
+        <div><span class="k">Dates</span><span>${esc(d.dates)}</span></div>
+        <div><span class="k">Venue</span><span>${esc(d.location)}</span></div>
       </div>
     </div>
-    <div class="rule r2"></div>
-    <div class="pl"><span class="lbl">Price breakdown</span><span class="lbl">Amount</span></div>
-    <div class="pt">${d.prices.map(p => `<div class="pr"><span>${esc(p.label)}</span><b${p.muted ? ' class="m"' : ""}>${esc(p.amt)}</b></div>`).join("")}
-      <div class="tot"><span>TOTAL AMOUNT</span><b>${esc(d.total)}</b></div></div>
-    <div class="two payh">
-      <div><div class="lbl">Payment details</div><dl class="pd"><dt>Advance paid</dt><dd>${esc(d.advance)}</dd><dt>Balance amount</dt><dd>${esc(d.balance)}</dd><dt>Balance due</dt><dd>${esc(d.due)}</dd></dl></div>
-      <div><div class="lbl">Album add-ons</div><div class="ad"><div><span>Magazine Album</span><i>from ₹6,000</i></div><div><span>Book Album</span><i>from ₹10,000</i></div><div><span>Wedding Album</span><i>from ₹20,000</i></div></div></div>
-    </div>
-    <div class="rule r3"></div>
-    <div class="lbl tnh">Terms &amp; notes</div>
-    <div class="two tn"><ul class="bl"><li>Travel is charged at ₹15 per km, if applicable</li><li>Accommodation to be provided, if required</li></ul><ul class="bl"><li>Final delivery via Google Drive</li><li>Balance amount to be cleared on the event day</li></ul></div>
-    <div class="rule r4"></div>
-    <div class="two po">
-      <div><div class="lbl poh">Coverage &amp; timing policy</div><ul class="bl"><li>Coverage is limited to the agreed duration and schedule.</li><li>Delays in the event timeline do not extend coverage hours.</li><li>Overtime coverage is charged separately, subject to availability.</li><li>Changes to the event schedule must be communicated in advance.</li></ul></div>
-      <div><div class="lbl poh">Cancellation policy</div><ul class="bl"><li>Advance payment is non-refundable once the booking is confirmed.</li><li>Cancellation within 30 days: 50% of the remaining amount.</li><li>Cancellation within 7 days: full payment.</li><li>Date changes depend on availability and may incur extra charges.</li><li>By confirming the booking, the client agrees to these terms.</li></ul></div>
-    </div>
-    <div class="ty">Thank you for trusting Evermoon Weddings</div>
+    <div class="frame"><div class="img"></div></div>
   </div>
-  <div class="ft">CAPTURING MOMENTS, CREATING MEMORIES</div>
+
+  <div class="sec"><span class="eyebrow">Your coverage</span>
+    <table><tr><th>Date</th><th>Event</th><th>Our team</th></tr>
+    ${d.events.map(e => `<tr><td class="d">${esc(e.date || "To be confirmed")}</td><td class="e">${esc(e.name)}</td><td>${esc(e.lines.join(", "))}</td></tr>`).join("")}
+    </table>
+  </div>
+
+  <div class="cols">
+    <div><span class="eyebrow" style="margin-bottom:1.5mm">What you receive</span><ul>${li(d.deliverables)}</ul></div>
+    <div class="comp"><span class="eyebrow" style="margin-bottom:1.5mm">Complimentary</span><ul>${li(d.complimentary)}</ul></div>
+  </div>
+
+  <div class="sec inv"><span class="eyebrow">Investment</span>
+    <table>
+      ${d.prices.map(p => `<tr><td>${esc(p.label)}${p.note ? `<small>${esc(p.note)}</small>` : ""}</td><td class="r${p.muted ? " m" : ""}">${esc(p.amt)}</td></tr>`).join("")}
+      <tr class="total"><td>Total</td><td class="r">${esc(d.total)}</td></tr>
+    </table>
+  </div>
+
+  <div class="sec"><span class="eyebrow">Payment schedule</span>
+    <div class="sched">${d.sched.map(s => `<div${s.paid ? ' class="paid"' : ""}>${s.paid ? '<span class="st"><i class="ck"></i></span>' : ""}<div class="w">${esc(s.when)}</div><div class="a">${esc(s.amt)}</div><div class="n">${esc(s.note)}${s.paid ? " · received" : ""}</div></div>`).join("")}</div>
+    <div class="paynote"><span>Pay by UPI · <b>adnananuz10@oksbi</b> · Adnan Ayoobi</span><span>Balance now <b>${esc(d.balance)}</b></span></div>
+  </div>
+
+  <div class="upsell"><span>Add-ons · <i>Albums</i> — Magazine album from ₹6,000 &nbsp;·&nbsp; Book album from ₹10,000 &nbsp;·&nbsp; Wedding album from ₹20,000</span><b>optional</b></div>
+
+  <div class="terms">
+    <div><span class="eyebrow">Delivery</span><p><b>Preview</b> the same day</p><p><b>Edited photos</b> within 48 hours after your selection</p><p><b>Reels</b> within 3 weeks, <b>highlight film</b> within 5 weeks</p><p>Final delivery via Google Drive and online gallery</p></div>
+    <div><span class="eyebrow">Good to know</span><p>Travel at ₹15 per km beyond 10 km, settled on the event day</p><p>Accommodation for outstation events, if required</p><p>Coverage follows the agreed schedule; delays don't extend coverage hours, and overtime is charged separately</p></div>
+    <div><span class="eyebrow">Cancellation</span><p>The advance is non-refundable once the booking is confirmed</p><p>Cancellation within 30 days: 50% of the remaining amount</p><p>Cancellation within 7 days: full payment</p><p>Date changes depend on availability</p></div>
+  </div>
+
+  <div class="ty">Thank you for trusting Evermoon Weddings — we can't wait to tell your story.</div>
+  <div class="foot"><span>+91 95622 59950</span><span>@evermoonweddings</span><span>Invoice ${esc(d.no)}</span></div>
 </div>`;
 }
 
 /* ---------- state ---------- */
-const STATUSES = ["Advance received", "Awaiting advance", "Paid in full"];
+const STATUSES = ["Awaiting advance", "Advance received", "40% received", "Event day paid", "Paid in full"];
 const I = {};
 function blankInvoice(){
   const t = new Date();
@@ -298,23 +312,36 @@ function money(){
   const total = items + trav - disc, adv = num(I.advance), perKm = I.travelMode === "km";
   return { items, disc, trav, total, adv, bal: total - adv, perKm };
 }
+function schedule(m){
+  const adv = m.adv || Math.min(5000, m.total), rest = Math.max(0, m.total - adv);
+  const s1 = Math.round(rest * 0.4 / 100) * 100, r2 = rest - s1, s2 = Math.round(r2 * 0.9 / 100) * 100, s3 = r2 - s2;
+  const n = Math.max(0, STATUSES.indexOf(I.status));
+  const rows = [
+    { when:"To lock your dates", a:adv, note:"Advance", paid:n >= 1 },
+    { when:"Before the event", a:s1, note:"40% of the balance", paid:n >= 2 },
+    { when:"On the event day", a:s2, note:"90% of what remains" + (m.perKm ? ", plus travel" : ""), paid:n >= 3 },
+    { when:"On final delivery", a:s3, note:"The last 10%", paid:n >= 4 }
+  ];
+  return { rows, balance: rows.filter(r => !r.paid).reduce((x, r) => x + r.a, 0) };
+}
 function data(){
-  const m = money();
+  const m = money(), sc = schedule(m);
   const prices = I.prices.filter(p => p.label.trim() || num(p.amt)).map(p => ({ label:p.label, amt:inr(num(p.amt)) }));
-  prices.push(m.perKm ? { label:"Travel charge", amt:"₹15 per km", muted:true } : { label:"Travel expense", amt:inr(m.trav) });
+  prices.push(m.perKm ? { label:"Travel", note:"₹15 per km beyond 10 km · settled on the event day", amt:"as actual", muted:true } : { label:"Travel", amt:inr(m.trav) });
   if (m.disc) prices.push({ label:"Discount", amt:"–" + inr(m.disc), muted:true });
   const split = s => String(s || "").split(/\n/).map(x => x.trim()).filter(Boolean);
   return { client:I.client, event:I.event, dates:I.dates, location:I.location, no:I.no, date:I.date, status:I.status,
-    events:I.events.filter(e => e.name || e.date || e.lines).map(e => ({ head:[e.date, e.name].filter(Boolean).join(" · "), lines:split(e.lines) })),
+    events:I.events.filter(e => e.name || e.date || e.lines).map(e => ({ date:e.date, name:e.name, head:[e.date, e.name].filter(Boolean).join(" · "), lines:split(e.lines) })),
     deliverables:split(I.deliverables), complimentary:split(I.complimentary), prices,
-    total: inr(m.total) + (m.perKm ? "  + Travel" : ""), advance: m.adv ? inr(m.adv) + "  ·  " + (I.mode || "via UPI") : "—",
-    balance: inr(m.bal) + (m.perKm ? "  + travel" : ""), due:I.due };
+    total: inr(m.total) + (m.perKm ? " + travel" : ""),
+    sched: sc.rows.map(r => ({ when:r.when, amt:inr(r.a), note:r.note, paid:r.paid })),
+    balance: inr(sc.balance) + (m.perKm ? " + travel" : ""), scRows: sc.rows, scBal: sc.balance, perKm: m.perKm };
 }
 
 /* ---------- drawing ---------- */
 function chipRow(el, name, list, cur){ el.innerHTML = list.map(v => `<label><input type="radio" name="${name}" value="${esc(v)}"${v === cur ? " checked" : ""}><span>${esc(v)}</span></label>`).join(""); }
 function drawAll(){
-  ["client","event","dates","location","phone","no","date","deliverables","complimentary","travelAmt","discount","advance","mode","due"].forEach(k => { $("i-" + k).value = I[k]; });
+  ["client","event","dates","location","phone","no","date","deliverables","complimentary","travelAmt","discount","advance","mode"].forEach(k => { $("i-" + k).value = I[k]; });
   chipRow($("status"), "status", STATUSES, I.status);
   chipRow($("travelMode"), "travel", ["₹15 per km (settled later)", "Fixed amount"], I.travelMode === "km" ? "₹15 per km (settled later)" : "Fixed amount");
   drawEvents(); drawPrices(); recalc();
@@ -334,9 +361,10 @@ function drawPrices(){
 function recalc(){
   const m = money();
   $("i-travelAmt").closest("label").hidden = I.travelMode !== "amt";
-  $("sums").innerHTML = `<div class="sumline"><span>Total</span><b>${inr(m.total)}${m.perKm ? " + travel" : ""}</b></div>
-    <div class="sumline"><span>Advance paid</span><b>${inr(m.adv)}</b></div>
-    <div class="sumline big"><span>Balance</span><span>${inr(m.bal)}${m.perKm ? " + travel" : ""}</span></div>`;
+  const sc = schedule(m);
+  $("sums").innerHTML = `<div class="sumline"><span>Total</span><b>${inr(m.total)}${m.perKm ? " + travel" : ""}</b></div>` +
+    sc.rows.map(r => `<div class="sumline"><span>${r.paid ? "✓ " : ""}${esc(r.when)} · ${esc(r.note)}</span><b>${inr(r.a)}</b></div>`).join("") +
+    `<div class="sumline big"><span>Balance now</span><span>${inr(sc.balance)}${m.perKm ? " + travel" : ""}</span></div>`;
   if (!$("oText").hidden && !textDirty) setText();
   if (!$("oPdf").hidden) preview();
   waLinks();
@@ -431,8 +459,10 @@ function textInvoice(){
   L.push("*COVERAGE*"); d.events.forEach(e => { L.push(e.head); e.lines.forEach(x => L.push("• " + x)); });
   L.push("", "*DELIVERABLES*"); d.deliverables.forEach(x => L.push("• " + x));
   if (d.complimentary.length){ L.push("", "*COMPLIMENTARY*"); d.complimentary.forEach(x => L.push("• " + x)); }
-  L.push("", "*PRICE*"); d.prices.forEach(p => L.push(p.label + ": " + p.amt));
-  L.push("*Total: " + d.total.replace(/\s+/g, " ") + "*", "", "*PAYMENT*", "Advance paid: " + d.advance.replace(/\s+·\s+/, " "), "Balance: " + d.balance.replace(/\s+/g, " "), "Balance due: " + d.due);
+  L.push("", "*PRICE*"); d.prices.forEach(p => L.push(p.label + ": " + (p.muted && p.note ? p.note : p.amt)));
+  L.push("*Total: " + d.total + "*", "", "*PAYMENT*", "Advance paid: " + d.sched[0].amt + (d.sched[0].paid ? " (received)" : " (due now to lock your dates)"));
+  d.sched.slice(1).forEach(s => L.push("• " + s.amt + " " + s.when.toLowerCase() + " (" + s.note[0].toLowerCase() + s.note.slice(1) + ")" + (s.paid ? " · received" : "")));
+  L.push("Balance now: " + d.balance, "Pay by UPI: adnananuz10@oksbi (Adnan Ayoobi)");
   L.push("", "Delivery: preview same day · photos within 48 hours · reels 0–3 weeks · highlight film 1–5 weeks");
   L.push("Travel is charged at ₹15 per km, if applicable. Accommodation to be provided, if required.", "", "Thank you for trusting Evermoon Weddings 🌙", "+91 95622 59950 · @evermoonweddings");
   return L.join("\n");
@@ -447,11 +477,12 @@ $("goText").addEventListener("click", () => { textDirty = false; setText(); $("t
 $("copy").addEventListener("click", async () => { const ok = await EV.copy($("qtext").value, $("qtext")); $("tmsg").textContent = ok ? "Copied. Paste it in the client's WhatsApp chat." : "Select the text and copy it."; if (ok) remember(); });
 
 /* ---------- PDF ---------- */
-const fontsReady = (document.fonts && document.fonts.load) ? Promise.all(["400 12px EvFree","italic 400 12px EvFree","700 12px EvFree"].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve();
+const fontsReady = (document.fonts && document.fonts.load) ? Promise.all(["400 12px Cardo","italic 400 12px Cardo","400 12px Montserrat","600 12px Montserrat"].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve();
 const FIT = [
   "",
-  ".pg .comp .bl li{display:inline;padding:0}.pg .comp .bl li::before{display:none}.pg .comp .bl li:not(:last-child)::after{content:'  ·  ';color:#A98650}",
-  ".pg .comp .bl li{display:inline;padding:0}.pg .comp .bl li::before{display:none}.pg .comp .bl li:not(:last-child)::after{content:'  ·  ';color:#A98650}.pg .bl li{line-height:12.2pt}.pg .bl li::before{top:5.8pt}.pg .eh.more{margin-top:5pt}.pg .comp{margin-top:10pt}.pg .r2{margin-top:10pt}.pg .pl{margin-top:10pt}.pg .payh{margin-top:12pt}.pg .r3{margin-top:12pt}.pg .r4{margin-top:12pt}.pg .tnh{margin-top:6pt}"
+  ".pg .frame{height:52mm}.pg .head{padding-top:6.5mm}.pg .sec,.pg .cols,.pg .terms{padding-top:2.6mm}.pg .upsell{margin-top:2.6mm}",
+  ".pg .frame{height:46mm}.pg .head{padding-top:5.5mm}.pg .doc,.pg .for{margin-top:2.5mm}.pg .facts>div{padding:.9mm 0}.pg td{padding:.7mm 0}.pg .sec,.pg .cols,.pg .terms{padding-top:2.2mm}.pg .upsell{margin-top:2.2mm}.pg .ty{padding-top:2.4mm}",
+  ".pg .frame{height:40mm}.pg .head{padding-top:5mm}.pg .doc,.pg .for{margin-top:2mm}.pg .facts>div{padding:.7mm 0}.pg td{padding:.5mm 0}.pg .sec,.pg .cols,.pg .terms{padding-top:1.8mm}.pg .upsell{margin-top:1.8mm}.pg .ty{display:none}.pg .terms p:last-child{display:none}"
 ];
 let fitLevel = 0;
 let pvT = 0;
@@ -459,8 +490,8 @@ function preview(){ clearTimeout(pvT); pvT = setTimeout(() => fontsReady.then(dr
 function drawPreview(){
   let ok = false; const html = invoiceHtml(data());
   for (fitLevel = 0; fitLevel < FIT.length; fitLevel++){
-    const sr = EV.preview($("pv"), TPL_CSS.replace("{{HEADER}}", 'url("img/header.jpg")') + FIT[fitLevel], html);
-    const pg = sr.querySelector(".pg"), ty = pg.querySelector(".ty"), ft = pg.querySelector(".ft");
+    const sr = EV.preview($("pv"), TPL_CSS.replace("{{PHOTO}}", 'url("img/photo.jpg")') + FIT[fitLevel], html);
+    const pg = sr.querySelector(".pg"), ft = pg.querySelector(".foot"), ty = getComputedStyle(pg.querySelector(".ty")).display === "none" ? pg.querySelector(".terms") : pg.querySelector(".ty");
     if (ty.getBoundingClientRect().bottom <= ft.getBoundingClientRect().top - 2){ ok = true; break; }
   }
   if (!ok) fitLevel = FIT.length - 1;
@@ -474,10 +505,10 @@ $("dl").addEventListener("click", async () => {
   const b = $("dl"), m = $("dmsg"); b.disabled = true; b.textContent = "Preparing…"; m.className = "msg"; m.textContent = "";
   try {
     await fontsReady;
-    FONTS = FONTS || await EV.fontFaces([["EvFree","fonts/fs-400.woff",400,"normal"],["EvFree","fonts/fs-400i.woff",400,"italic"],["EvFree","fonts/fs-700.woff",700,"normal"]]);
-    const hdr = await EV.dataUrl("img/header.jpg");
+    FONTS = FONTS || await EV.fontFaces([["Cardo","fonts/cardo-400.woff",400,"normal"],["Cardo","fonts/cardo-400i.woff",400,"italic"],["Cardo","fonts/mont-400.woff",400,"normal","U+20B9"],["Montserrat","fonts/mont-400.woff",400,"normal"],["Montserrat","fonts/mont-600.woff",600,"normal"]]);
+    const hdr = await EV.dataUrl("img/photo.jpg");
     clearTimeout(pvT); drawPreview();
-    const css = FONTS + TPL_CSS.replace("{{HEADER}}", 'url("' + hdr + '")') + FIT[fitLevel];
+    const css = FONTS + TPL_CSS.replace("{{PHOTO}}", 'url("' + hdr + '")') + FIT[fitLevel];
     const d = data(), first = EV.parseDates(I.dates)[0];
     const name = EV.fileSafe(I.client) + (first ? "_" + first.getDate() + "_" + EV.MON[first.getMonth()] + "_" + first.getFullYear() : "") + ".pdf";
     const blob = await EV.makePdf(css, invoiceHtml(d), name, "Evermoon Weddings Invoice " + I.no + " " + I.client, { kind:"invoice", body:JSON.parse(JSON.stringify(I)) });
