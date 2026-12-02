@@ -37,6 +37,14 @@
 .lst li small{display:block;color:var(--soft);font-size:12.5px}
 .lst li.none{color:var(--soft)}
 .lst a{color:var(--ink)}
+.cc{border:1px solid var(--hair);padding:16px 18px;margin:0 0 14px;background:#fff}
+.cc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cc .hd b{font-weight:400;font-family:'Cormorant Garamond',Georgia,serif;font-size:22px}
+.cc .hd small{color:var(--soft);font-size:12.5px;margin-left:8px}
+.cc .jb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--hair);font-size:14.5px}
+.cc .jb small{display:block;color:var(--soft);font-size:12.5px}
+.cc .jb input{width:104px;font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--hair);background:#fff;color:var(--ink)}
+.cc .ft{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--ink);padding-top:12px;margin-top:2px}
 .short{color:#8a5a1c}
 .block{margin-top:40px}
 .block .sub{font-size:14px;color:var(--soft);margin:0 0 14px}
@@ -99,6 +107,12 @@ table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
     </section>
 
     <section class="block">
+      <h2>Confirm work with the crew</h2>
+      <p class="sub">Everyone with upcoming shoots, with the dates, events, places and amounts. Check the amount, then send each person their confirmation on WhatsApp.</p>
+      <div id="conf"></div>
+    </section>
+
+    <section class="block">
       <h2>Your crew</h2>
       <p class="sub">Day rates stay here for you; they never go on anything a client sees.</p>
       <div class="scroll"><table class="tb stack" id="tCrew">
@@ -146,9 +160,46 @@ function jobs(){
   Object.values(J).forEach(a => a.sort((x, y) => (x.date || "9999").localeCompare(y.date || "9999")));
   return J;
 }
+/* what each person is confirmed for, so each one gets their own message */
+const amtOf = (b, n) => { const v = b.crewPay && b.crewPay[n]; if (v != null && v !== "") return num(v); const c = C.find(x => lc(x.name) === lc(n)); return c && num(c.rate) ? num(c.rate) : 0; };
+function confData(){
+  const M = new Map();
+  B.filter(b => b.stage !== "Cancelled").forEach(b => (b.days || []).forEach(d => {
+    if (!d.date || d.date < today) return;
+    const sl = (d.slots && d.slots.length) ? d.slots : BK.fixSlots(JSON.parse(JSON.stringify(d))).slots;
+    sl.forEach(x => {
+      const n = (x.name || "").trim(); if (!n || lc(n) === "adnan") return;
+      const P = M.get(lc(n)) || M.set(lc(n), { name:n, jobs:new Map() }).get(lc(n));
+      const j = P.jobs.get(b.id) || P.jobs.set(b.id, { b, days:[], roles:new Set() }).get(b.id);
+      if (!j.days.some(y => y.k === d.k)) j.days.push(d);
+      j.roles.add(x.r === "x" ? "Crew" : BK.ROLE[x.r]);
+    });
+  }));
+  return [...M.values()].map(P => { P.list = [...P.jobs.values()].sort((a, b) => BK.first(a.b).localeCompare(BK.first(b.b))); return P; }).sort((a, b) => BK.first(a.list[0].b).localeCompare(BK.first(b.list[0].b)) || a.name.localeCompare(b.name));
+}
+function confMsg(P){
+  let tot = 0;
+  const L = P.list.map((j, i) => { const amt = amtOf(j.b, P.name); tot += amt;
+    return [(i + 1) + ") " + j.days.map(d => BK.nice(d.date)).join(" + "), "   " + j.b.client + " · " + j.days.map(d => d.name).join(", "), "   " + [j.b.location, [...j.roles].join(" & ")].filter(Boolean).join(" · "), amt ? "   Amount: " + inr(amt) : ""].filter(Boolean).join("\n"); });
+  return ["Hi " + P.name + ", here is your confirmed work with Evermoon Weddings:", "", L.join("\n\n"), "", tot && P.list.length > 1 ? "Total: " + inr(tot) : "", "Please reply to confirm. Thank you!", "Adnan · Evermoon Weddings"].filter((x, i, a) => x !== "" || (i && a[i - 1] !== "")).join("\n");
+}
+function drawConf(){
+  const D = confData();
+  $("conf").innerHTML = D.map(P => { const c = C.find(x => lc(x.name) === lc(P.name)); let tot = 0; P.list.forEach(j => { tot += amtOf(j.b, P.name); });
+    return `<div class="cc"><div class="hd"><span><b>${esc(P.name)}</b><small>${esc(c && c.role || "")}${c && wa(c.phone) ? "" : " · no number saved, pick the contact in WhatsApp"}</small></span><span class="lbl" style="margin:0">${P.list.length} booking${P.list.length > 1 ? "s" : ""}</span></div>
+      ${P.list.map(j => `<div class="jb"><span>${esc(j.days.map(d => BK.nice(d.date).replace(/ \d{4}$/, "")).join(" + "))} · ${esc(j.b.client)}<small>${esc(j.days.map(d => d.name).join(", "))} · ${esc([j.b.location, [...j.roles].join(" & ")].filter(Boolean).join(" · "))}</small></span><input type="number" inputmode="numeric" placeholder="₹ amount" value="${amtOf(j.b, P.name) || ""}" data-cb="${esc(j.b.id)}" data-cn="${esc(P.name)}" aria-label="Amount for ${esc(P.name)}, ${esc(j.b.client)}"></div>`).join("")}
+      <div class="ft"><span>${tot ? "Total " + esc(inr(tot)) : "<small>Add the amounts</small>"}</span><a class="btn" style="margin:0" href="${esc((wa(c && c.phone) || "https://wa.me/") + "?text=" + encodeURIComponent(confMsg(P)))}" target="_blank" rel="noopener">Send on WhatsApp</a></div></div>`; }).join("") || '<p class="lbl" style="margin:0">Nobody is confirmed for an upcoming shoot yet. Choose crew on the Bookings page.</p>';
+}
+document.addEventListener("change", async e => {
+  const t = e.target; if (!t.dataset || t.dataset.cb == null) return;
+  const b = B.find(x => x.id === t.dataset.cb); if (!b) return;
+  b.crewPay = Object.assign({}, b.crewPay, { [t.dataset.cn]: num(t.value) });
+  try { await BK.save(b); } catch(err){}
+});
 function shootDates(){ const s = new Set(); B.filter(b => b.stage !== "Cancelled").forEach(b => b.days.forEach(d => { if (d.date && d.date >= today) s.add(d.date); })); return [...s].sort(); }
 
 function render(){
+  drawConf();
   const J = jobs(), dates = shootDates();
   if (!picked) sel = dates[0] || today;
   $("dt").value = sel;
