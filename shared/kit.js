@@ -314,8 +314,12 @@ EV.readInvoiceLoose = function(raw){
   const segs = t.split("\n").map(l => l.split(/\s{3,}/).map(x => x.trim()).filter(Boolean));
   const flat = [].concat(...segs);
   const after = key => { for (const row of segs){ const i = row.findIndex(x => x === key || x.startsWith(key + " ")); if (i >= 0) return row[i] === key ? (row[i + 1] || "") : row[i].slice(key.length).trim(); } return ""; };
-  const I = { client:after("Client"), event:after("Event"), dates:after("Date(s)"), location:after("Location"), status:after("Status"), no:grab(/(ADZ-\d+)/), phone:"",
-    events:[], deliverables:"", complimentary:"", prices:[], travelMode:"km", travelAmt:"", discount:"", advance:String(amt(after("Advance paid"))), mode:"via UPI", due:after("Balance due") || "On the event day" };
+  /* Canva-made invoices write "Client Name : Sidhiq" */
+  const colon = key => { const m = t.match(new RegExp(key + "\\s*:\\s*([^\\n]+?)(?:\\s{2,}|$)", "im")); return m ? m[1].trim() : ""; };
+  const nc = s => String(s || "").replace(/^[:\s]+/, "").trim();
+  const I = { client:nc(colon("Client Name") || after("Client")), event:nc(colon("Event") || after("Event")), dates:nc(colon("Date\\(s\\)") || after("Date(s)")), location:nc(colon("Location") || after("Location")), status:after("Status"), no:grab(/(ADZ-\d+)/), phone:nc(colon("Contact No")),
+    events:[], deliverables:"", complimentary:"", prices:[], travelMode:"km", travelAmt:"", discount:"", advance:String(amt(colon("Advance Paid") || after("Advance paid"))), mode:"via UPI", due:after("Balance due") || "On the event day" };
+  if (/^name\b/i.test(I.client)) I.client = nc(I.client.replace(/^name\b/i, ""));
   flat.forEach(x => { const m = x.match(/^(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s*·\s*(.+)$/); if (m) I.events.push({ date:m[1], name:m[2], lines:"" }); });
   segs.forEach(row => row.forEach((x, i) => {
     if (/collection|package|coverage/i.test(x) && !/details|policy/i.test(x)){ const a = amt(row[i + 1] || x); if (a) I.prices.push({ label:x.replace(/\s*₹.*$/, ""), amt:String(a) }); }

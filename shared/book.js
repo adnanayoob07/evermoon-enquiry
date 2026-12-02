@@ -28,22 +28,37 @@ const key = () => Math.random().toString(36).slice(2, 9);
 const WORD = { one:1, two:2, three:3, four:4, five:5, a:1, an:1 };
 BK.need = function(lines){
   const n = { ph:0, cin:0, iph:0, drone:0 };
-  (lines || []).join(",").split(/,|\+|\band\b|&/i).map(s => s.trim().toLowerCase()).filter(Boolean).forEach(s => {
+  (lines || []).join(",").split(/,|\+|\band\b|&|\//i).map(s => s.trim().toLowerCase()).filter(Boolean).forEach(s => {
     const m = s.match(/^(\d+|one|two|three|four|five|a|an)\b/), c = m ? (WORD[m[1]] || +m[1]) : 1;
-    if (/drone|helicam/.test(s)) n.drone += c;
-    else if (/iphone/.test(s)) n.iph += c;
-    else if (/videograph|cinematograph|video\b|film/.test(s)) n.cin += c;
-    else if (/photograph/.test(s)) n.ph += c;
+    if (/drone|helicam/.test(s)){ n.drone += c; return; }
+    if (/iphone/.test(s)) n.iph += c;
+    else if (/video|cinematograph|\bfilm/.test(s)) n.cin += c;
+    if (/photo/.test(s)) n.ph += c;
   });
   return n;
 };
+/* one crew slot for every person the coverage needs: camera photos + iPhone = a Photo slot and an iPhone slot */
+BK.ROLE = { ph:"Photo", cin:"Video", iph:"iPhone", drone:"Drone", x:"Extra" };
+BK.ROLEFULL = { ph:"Photographer", cin:"Cinematic videographer", iph:"iPhone videographer", drone:"Drone pilot" };
+BK.fixSlots = function(d){
+  const n = d.need || {}, old = Array.isArray(d.slots) ? d.slots : [], out = [];
+  ["ph", "cin", "iph", "drone"].forEach(r => { for (let i = 0; i < (n[r] || 0); i++) out.push({ r, name:"" }); });
+  old.forEach(s => { if (!s || !s.name) return; const t = out.find(x => x.r === s.r && !x.name); if (t) t.name = s.name; else out.push({ r:"x", name:s.name }); });
+  if (!old.length) (d.crew || []).forEach(nm => { const t = out.find(x => !x.name); if (t) t.name = nm; else out.push({ r:"x", name:nm }); });
+  d.slots = out; d.crew = out.filter(s => s.name).map(s => s.name);
+  return d;
+};
+BK.open = d => (d.slots || []).filter(s => s.r !== "x" && !s.name).length;
 BK.needText = n => [n.ph && n.ph + " photo", n.cin && n.cin + " video", n.iph && n.iph + " iPhone", n.drone && "drone"].filter(Boolean).join(" · ");
 BK.needCount = n => (n.ph || 0) + (n.cin || 0) + (n.iph || 0) + (n.drone || 0);
 const filler = s => /^(complete|full) event (photography )?coverage$/i.test(s.trim());
 
 /* ---------- the payment plan from the quote ---------- */
 BK.plan = (total, adv) => { adv = adv || Math.min(5000, total); const rest = Math.max(0, total - adv), s1 = Math.round(rest * 0.4 / 100) * 100, r2 = rest - s1, s2 = Math.round(r2 * 0.9 / 100) * 100; return { adv, s1, s2, s3: r2 - s2 }; };
-BK.steps = g => [
+BK.steps = g => g.kind === "eventday" ? [
+  { k:"adv", label:"Advance", when:"to lock the dates", a:g.adv },
+  { k:"s2", label:"Full balance", when:"on the event day", a:g.s2 }
+] : [
   { k:"adv", label:"Advance", when:"to lock the dates", a:g.adv },
   { k:"s1", label:"40% of the balance", when:"before the event", a:g.s1 },
   { k:"s2", label:"90% of what remains", when:"on the event day", a:g.s2 },
@@ -61,9 +76,9 @@ BK.fromInvoice = function(I){
   const paid = BK.steps(g).slice(0, st).map(s => ({ k:s.k, label:s.label, amt:s.a, on:"" }));
   const days = (I.events || []).filter(e => e.name || e.date || e.lines).map(e => {
     const d = EV.parseDates(e.date)[0], team = split(e.lines).filter(x => !filler(x));
-    return { k:key(), date:d ? BK.iso(d) : "", dateText:e.date || "", name:(e.name || I.event || "Event").trim(), team, need:BK.need(team), crew:[], calId:"", calSig:"" };
+    return BK.fixSlots({ k:key(), date:d ? BK.iso(d) : "", dateText:e.date || "", name:(e.name || I.event || "Event").trim(), team, need:BK.need(team), crew:[], slots:[], calId:"", calSig:"" });
   });
-  if (!days.length) EV.parseDates(I.dates).forEach(d => days.push({ k:key(), date:BK.iso(d), dateText:EV.longDate(d), name:I.event || "Event", team:[], need:{ ph:1, cin:0, iph:0, drone:0 }, crew:[], calId:"", calSig:"" }));
+  if (!days.length) EV.parseDates(I.dates).forEach(d => days.push(BK.fixSlots({ k:key(), date:BK.iso(d), dateText:EV.longDate(d), name:I.event || "Event", team:[], need:{ ph:1, cin:0, iph:0, drone:0 }, crew:[], slots:[], calId:"", calSig:"" })));
   return { id:BK.idFor(I), no:I.no || "", client:String(I.client || "").trim(), phone:String(I.phone || "").trim(), occasion:I.event || "", location:I.location || "", datesText:I.dates || "",
     days, deliverables:split(I.deliverables), complimentary:split(I.complimentary),
     items, discount:disc, travel:{ perKm, amt:trav, km:0 }, total, plan:g, paid, stage:"Booked", notes:"", orphans:[] };
@@ -74,12 +89,12 @@ BK.merge = function(old, nu){
   const used = new Set(), same = (a, b) => a.toLowerCase().replace(/\W+/g, "") === b.toLowerCase().replace(/\W+/g, "");
   nu.days.forEach(d => {
     const o = old.days.find(x => !used.has(x.k) && same(x.name, d.name) && (x.date === d.date || !x.date || !d.date)) || old.days.find(x => !used.has(x.k) && x.date && x.date === d.date);
-    if (o){ used.add(o.k); Object.assign(d, { k:o.k, crew:o.crew || [], calId:o.calId || "", calSig:o.calSig || "" }); }
+    if (o){ used.add(o.k); Object.assign(d, { k:o.k, crew:o.crew || [], slots:o.slots || [], calId:o.calId || "", calSig:o.calSig || "" }); BK.fixSlots(d); }
   });
   const sum = a => (a || []).reduce((s, p) => s + num(p.amt), 0);
   const gone = old.days.filter(x => !used.has(x.k) && x.calId).map(x => ({ calId:x.calId, title:x.name }));
   return Object.assign({}, old, nu, {
-    paid: sum(old.paid) >= sum(nu.paid) ? old.paid : nu.paid,
+    paid: sum(old.paid) >= sum(nu.paid) ? old.paid : nu.paid, plan: old.plan && old.plan.kind === "eventday" ? old.plan : nu.plan,
     travel: Object.assign({}, nu.travel, { km:(old.travel && old.travel.km) || 0 }),
     stage: old.stage === "Cancelled" ? "Booked" : (old.stage || "Booked"), notes:old.notes || "",
     orphans: (old.orphans || []).concat(gone), created:old.created
@@ -125,12 +140,13 @@ BK.addInvoice = async function(I){
 
 /* ---------- Google Calendar ---------- */
 BK.calText = function(b, d){
-  const m = BK.money(b), crew = (d.crew || []).join(", "), plus = m.travelOpen ? " + travel" : "";
-  const title = (b.stage === "Cancelled" ? "❌ CANCELLED – " : "") + "📸 " + b.client + " – " + d.name + " · Crew: " + (crew || "TBD");
+  const m = BK.money(b), plus = m.travelOpen ? " + travel" : "", sl = d.slots || [], open = BK.open(d);
+  const names = sl.filter(s => s.name).map(s => s.name), crew = sl.filter(s => s.name).map(s => s.name + (s.r !== "x" ? " (" + BK.ROLE[s.r].toLowerCase() + ")" : "")).join(", ");
+  const title = (b.stage === "Cancelled" ? "❌ CANCELLED – " : "") + "📸 " + b.client + " – " + d.name + " · Crew: " + (names.length ? names.join(", ") + (open ? " + " + open + " to find" : "") : "TBD");
   const L = [
     d.name + (b.occasion && b.occasion !== d.name ? " · " + b.occasion : ""),
     "Coverage: " + (d.team.length ? d.team.join(", ") : "to confirm"),
-    "Crew: " + (crew || "to be added") + (BK.needCount(d.need) ? " (needs " + BK.needText(d.need) + ")" : ""),
+    "Crew: " + (crew || "to be added") + (open ? " · still to find: " + sl.filter(s => s.r !== "x" && !s.name).map(s => BK.ROLE[s.r].toLowerCase()).join(", ") : ""),
     "Client: " + b.client + (b.phone ? " · " + b.phone : ""),
     "Invoice: " + (b.no || "—") + " · Total " + inr(m.grand) + plus,
     "Received: " + inr(m.got) + " · Balance: " + inr(m.bal) + plus,
@@ -154,8 +170,9 @@ BK.sync = async function(b){
       await mcp.callTool(CAL, "update_event", { eventId:o.calId, summary:"❌ Removed from the invoice – " + b.client + " – " + o.title, notificationLevel:"NONE" }).catch(() => {});
       b.orphans = b.orphans.filter(x => x !== o); changed = true;
     }
+    const now = BK.today();
     for (const d of b.days){
-      if (!d.date) continue;
+      if (!d.date || d.date < now) continue;
       const t = BK.calText(b, d), sig = JSON.stringify([t.title, t.desc, t.loc, d.date]);
       if (d.calId && d.calSig === sig) continue;
       const base = { summary:t.title, description:t.desc, location:t.loc, allDay:true, startTime:d.date + "T00:00:00", endTime:nextDay(d.date) + "T00:00:00", notificationLevel:"NONE" };

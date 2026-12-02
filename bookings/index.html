@@ -45,6 +45,15 @@ table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
 .tag2{display:inline-block;font-size:11px;letter-spacing:.08em;border:1px solid var(--hair);padding:1px 8px;margin-top:4px;color:var(--soft)}
 .tag2.gold{border-color:var(--gold);color:#7d6235}
 .tag2.red{border-color:#d9b2ab;color:#a3392b}
+.slots{display:grid;gap:6px;min-width:210px}
+.slot{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;margin:0}
+.slot>span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a5a1c}
+.slot.set>span{color:var(--soft)}
+.slot select,.slot input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--hair);padding:7px 8px;border-radius:0;outline:none;min-height:38px}
+.slot:not(.set) select{border-style:dashed;border-color:#d8c49e;color:#8a5a1c}
+.slot select:focus,.slot input:focus{border-color:var(--ink)}
+.addx{all:unset;cursor:pointer;font-size:12.5px;color:var(--soft);padding:2px 0}
+.addx:hover{color:var(--ink)}
 .crewbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:180px}
 .pill{display:inline-flex;align-items:center;gap:4px;background:var(--wash);border:1px solid var(--hair);padding:3px 4px 3px 10px;font-size:13.5px}
 .pill button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;color:var(--soft);font-size:15px}
@@ -137,7 +146,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
 
     <section class="block">
       <div class="head2">
-        <div><h2>Shoot days</h2><p class="sub">One row for each event day. Type a crew name and press Enter; your calendar updates by itself.</p></div>
+        <div><h2>Shoot days</h2><p class="sub">One row for each event day, with a slot for every person the coverage needs. Pick your crew; your calendar updates by itself.</p></div>
         <button class="small-btn" type="button" id="syncAll">Update calendar</button>
       </div>
       <div class="scroll"><table class="tb stack" id="tDays">
@@ -199,8 +208,36 @@ function visible(){
     return !s || [b.client, b.phone, b.location, b.no, b.occasion].join(" ").toLowerCase().includes(s);
   });
 }
+/* crew: one slot per person the coverage needs, each with your crew to choose from */
+function slotsOf(d){ return d.slots ? d.slots : BK.fixSlots(clone(d)).slots; }
+function pick(s, i, label){
+  const want = BK.ROLEFULL[s.r], team = CREW.filter(c => c.name.toLowerCase() !== "adnan"), same = team.filter(c => c.role === want), others = team.filter(c => c.role !== want);
+  const known = new Set(["Adnan"].concat(CREW.map(c => c.name)));
+  const opt = (v, t) => `<option value="${esc(v)}"${v === s.name ? " selected" : ""}>${esc(t || v)}</option>`;
+  return `<select data-slot="${i}" aria-label="${esc(label)}"><option value="">Choose…</option>${s.name && !known.has(s.name) ? opt(s.name) : ""}${opt("Adnan", "Adnan (me)")}` +
+    (same.length ? `<optgroup label="${esc(want)}s">${same.map(c => opt(c.name)).join("")}</optgroup>` : "") +
+    (others.length ? `<optgroup label="${same.length ? "Others" : "Your crew"}">${others.map(c => opt(c.name, c.name + (c.role ? " · " + c.role : ""))).join("")}</optgroup>` : "") +
+    `<option value="__type">Type another name…</option>${s.r === "x" ? '<option value="__rm">Remove this slot</option>' : ""}</select>`;
+}
+function slotBox(b, d){
+  const sl = slotsOf(d), req = sl.filter(s => s.r !== "x"), open = req.filter(s => !s.name).length;
+  return `<div class="slots" data-b="${esc(b.id)}" data-d="${esc(d.k)}">` +
+    sl.map((s, i) => `<label class="slot${s.name ? " set" : ""}"><span>${BK.ROLE[s.r]}</span>${pick(s, i, BK.ROLE[s.r] + " for " + b.client + ", " + d.name)}</label>`).join("") +
+    `<button type="button" class="addx" data-addx="1">+ Add someone</button>` +
+    (req.length ? `<span class="need${open ? "" : " ok"}">${open ? open + " of " + req.length + " still to find" : "✓ All crew set"}</span>` : `<span class="need ok">No crew listed on the invoice</span>`) + `</div>`;
+}
+function setSlot(box, i, v){
+  change(box.dataset.b, b => {
+    const d = b.days.find(x => x.k === box.dataset.d); if (!d) return;
+    d.slots = slotsOf(d);
+    if (v !== "__rm"){ const known = crewNames().find(n => n.toLowerCase() === v.toLowerCase()); v = known || v.replace(/\b\w/g, c => c.toUpperCase()); }
+    if (v === "__rm" && d.slots[i] && d.slots[i].r === "x") d.slots.splice(i, 1); else if (d.slots[i]) d.slots[i].name = v === "__rm" ? "" : v;
+    d.crew = d.slots.filter(x => x.name).map(x => x.name);
+  });
+}
 function calState(b, d){
   if (!d.date) return ["Date to confirm", ""];
+  if (d.date < today) return [d.calId ? "Past · in calendar" : "Past", ""];
   if (!d.calId) return ["Not added yet", "wait"];
   const t = BK.calText(b, d);
   return d.calSig === JSON.stringify([t.title, t.desc, t.loc, d.date]) ? ["✓ In your calendar", "ok"] : ["Needs an update", "wait"];
@@ -216,30 +253,26 @@ function render(){
   $("fNextW").textContent = nx ? nx.b.client + " · " + nx.d.name : "Nothing booked yet";
   $("fDays").textContent = ahead.length;
   $("fDaysW").textContent = ahead.length ? "across " + new Set(ahead.map(x => x.b.id)).size + " bookings" : " ";
-  const short = ahead.filter(x => BK.needCount(x.d.need) > (x.d.crew || []).length);
+  const short = ahead.filter(x => BK.open({ slots:slotsOf(x.d) }) > 0);
   $("fCrew").textContent = short.length;
   $("fCrewW").textContent = short.length ? "first: " + BK.nice(short[0].d.date).replace(/ \d{4}$/, "") : (ahead.length ? "every shoot is crewed" : " ");
-  let bal = 0, open = false; act.forEach(b => { const m = BK.money(b); bal += Math.max(0, m.bal); open = open || m.travelOpen; });
+  let bal = 0, pastBal = 0, open = false; act.forEach(b => { const m = BK.money(b), v = Math.max(0, m.bal); bal += v; if ((BK.last(b) || "9999") < today) pastBal += v; open = open || m.travelOpen; });
   $("fBal").textContent = inr(bal) + (open ? " +" : "");
-  $("fBalW").textContent = open ? "plus travel still to add" : " ";
+  $("fBalW").textContent = pastBal ? inr(pastBal) + " of it from past shoots" : open ? "plus travel still to add" : " ";
 
   /* shoot days */
   const vis = visible(), rows = [];
   vis.forEach(b => b.days.forEach(d => rows.push({ b, d })));
   rows.sort((x, y) => (x.d.date || "9999").localeCompare(y.d.date || "9999") || x.b.client.localeCompare(y.b.client));
   $("tDays").tBodies[0].innerHTML = rows.map(({ b, d }) => {
-    const n = d.need || {}, need = BK.needCount(n), have = (d.crew || []).length, [ct, cc] = calState(b, d);
+    const [ct, cc] = calState(b, d);
     const cls = b.stage === "Cancelled" ? "cancel" : d.date && d.date < today ? "past" : d.date === today ? "today" : "";
     return `<tr class="${cls}">
       <td class="date"><b>${esc(d.date ? BK.nice(d.date) : "Date to confirm")}</b>${d.date ? "" : `<small>${esc(d.dateText || "")}</small>`}${d.date === today ? '<span class="tag2 gold">Today</span>' : ""}</td>
       <td class="who"><b>${esc(b.client)}</b><small>${esc(b.phone || "No number")}</small></td>
       <td>${esc(d.name)}<small>${esc(d.team.join(", ") || "Coverage to confirm")}</small></td>
       <td>${esc(b.location || "—")}</td>
-      <td><div class="crewbox" data-b="${esc(b.id)}" data-d="${esc(d.k)}">
-        ${(d.crew || []).map((c, i) => `<span class="pill">${esc(c)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(c)}">×</button></span>`).join("")}
-        <input type="text" list="crewNames" placeholder="${have ? "Add more" : "Add crew"}" aria-label="Add crew for ${esc(b.client)}, ${esc(d.name)}" enterkeyhint="done">
-        ${need ? `<span class="need${have >= need ? " ok" : ""}">Needs ${esc(BK.needText(n))}</span>` : ""}
-      </div></td>
+      <td>${slotBox(b, d)}</td>
       <td><span class="cal ${cc}">${esc(ct)}</span></td>
     </tr>`;
   }).join("");
@@ -288,7 +321,7 @@ function drawPane(){
       <dt>Stage</dt><dd><select id="pStage" aria-label="Stage">${["Booked", "Done", "Cancelled"].map(s => `<option${s === (b.stage || "Booked") ? " selected" : ""}>${s}</option>`).join("")}</select></dd>
     </dl>
     <h4>Coverage &amp; crew</h4>
-    <ul class="plist">${b.days.map(d => `<li><span class="l">${esc(d.date ? BK.nice(d.date) : "Date to confirm")} · ${esc(d.name)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc(d.team.join(", ") || "Coverage to confirm")}</small></span><span class="r" style="white-space:normal;text-align:right">${esc((d.crew || []).join(", ") || "Crew to add")}</span></li>`).join("")}</ul>
+    <ul class="plist">${b.days.map(d => `<li><span class="l">${esc(d.date ? BK.nice(d.date) : "Date to confirm")} · ${esc(d.name)}<small style="display:block;color:var(--soft);font-size:12.5px">${esc(d.team.join(", ") || "Coverage to confirm")}</small></span><span class="r" style="white-space:normal;text-align:right">${slotsOf(d).map(x => esc(BK.ROLE[x.r] + ": " + (x.name || "to find"))).join("<br>") || "No crew listed"}</span></li>`).join("")}</ul>
     <h4>Output</h4>
     <ul class="ulist">${(b.deliverables || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>
     ${(b.complimentary || []).length ? `<p style="font-size:13.5px;color:var(--soft);margin:10px 0 0">Complimentary: ${esc(b.complimentary.join(" · "))}</p>` : ""}
@@ -320,20 +353,20 @@ async function change(id, fn, quiet){
   if (openId === id){ paneMsg = [t || "Saved. Your calendar is up to date.", !!t]; drawPane(); }
   else if (!quiet) say(t || "Saved. Your calendar is up to date.", !!t);
 }
-function addCrew(box, name){
-  name = name.trim().replace(/\s+/g, " "); if (!name) return;
-  const known = crewNames().find(n => n.toLowerCase() === name.toLowerCase()); name = known || name.replace(/\b\w/g, c => c.toUpperCase());
-  change(box.dataset.b, b => { const d = b.days.find(x => x.k === box.dataset.d); if (d && !d.crew.some(c => c.toLowerCase() === name.toLowerCase())) d.crew.push(name); });
-}
 
 document.addEventListener("keydown", e => {
   const t = e.target;
-  if (e.key === "Enter" && t.closest && t.closest(".crewbox") && t.tagName === "INPUT"){ e.preventDefault(); const v = t.value; t.value = ""; addCrew(t.closest(".crewbox"), v); }
+  if (e.key === "Enter" && t.dataset && t.dataset.typed != null){ e.preventDefault(); t.blur(); }
   if (e.key === "Escape" && openId) closePane();
 });
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.closest && t.closest(".crewbox") && t.tagName === "INPUT" && t.value && crewNames().some(n => n.toLowerCase() === t.value.trim().toLowerCase())){ const v = t.value; t.value = ""; addCrew(t.closest(".crewbox"), v); }
+  if (t.dataset && t.dataset.slot != null && t.tagName === "SELECT"){
+    const box = t.closest(".slots");
+    if (t.value === "__type"){ const inp = document.createElement("input"); inp.type = "text"; inp.dataset.typed = t.dataset.slot; inp.placeholder = "Name, then Enter"; inp.setAttribute("aria-label", t.getAttribute("aria-label")); inp.setAttribute("list", "crewNames"); t.replaceWith(inp); inp.focus(); return; }
+    setSlot(box, +t.dataset.slot, t.value);
+  }
+  if (t.dataset && t.dataset.typed != null){ const v = t.value.trim(); if (v) setSlot(t.closest(".slots"), +t.dataset.typed, v); else render(); }
   if (t.name === "view"){ view = t.value; render(); }
   if (t.id === "pStage") change(openId, b => { b.stage = t.value; });
   if (t.id === "pKm") change(openId, b => { b.travel.km = num(t.value); });
@@ -341,7 +374,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) { if (e.target === $("drawer")) closePane(); return; }
-  if (t.dataset.rm != null){ const box = t.closest(".crewbox"); change(box.dataset.b, b => { const d = b.days.find(x => x.k === box.dataset.d); if (d) d.crew.splice(+t.dataset.rm, 1); }); }
+  if (t.dataset.addx){ const box = t.closest(".slots"); change(box.dataset.b, b => { const d = b.days.find(x => x.k === box.dataset.d); if (d){ d.slots = slotsOf(d); d.slots.push({ r:"x", name:"" }); } }, true); }
   else if (t.dataset.open) openPane(t.dataset.open);
   else if (t.id === "pClose") closePane();
   else if (t.dataset.step) change(openId, b => {
@@ -357,6 +390,7 @@ document.addEventListener("click", e => {
   else if (t.id === "syncAll") syncAll(true);
 });
 $("q").addEventListener("input", e => { q = e.target.value; render(); });
+document.addEventListener("focusout", e => { const t = e.target; if (t.dataset && t.dataset.typed != null && !t.value.trim()) setTimeout(render, 0); });
 
 async function delBooking(id){
   const b = find(id); if (!b) return;
